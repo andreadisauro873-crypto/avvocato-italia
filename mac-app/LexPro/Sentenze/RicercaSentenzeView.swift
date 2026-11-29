@@ -1,0 +1,135 @@
+import SwiftUI
+import LexCore
+
+struct RicercaSentenzeView: View {
+    @Environment(AccountLexPro.self) private var account
+    @Environment(\.openURL) private var apriURL
+
+    @State private var ricerca = ""
+    @State private var fonte = ""
+    @State private var risultati: [Pronuncia] = []
+    @State private var selezione: Pronuncia.ID?
+    @State private var cercando = false
+    @State private var errore: String?
+    @State private var cercato = false
+
+    var body: some View {
+        Group {
+            if let cliente = account.cliente {
+                contenuto(cliente)
+            } else {
+                ServeLexProView(funzione: "Ricerca sentenze",
+                                descrizione: "Cercate tra le pronunce ufficiali con Lex Pro. Inserite la chiave ricevuta con l'abbonamento.")
+            }
+        }
+        .navigationTitle("Sentenze")
+    }
+
+    private func contenuto(_ cliente: ClienteLexPro) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                TextField("Es. danno non patrimoniale perdita rapporto parentale", text: $ricerca)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { Task { await cerca(cliente) } }
+                Picker("Fonte", selection: $fonte) {
+                    Text("Tutte le fonti").tag("")
+                    Text("Corte costituzionale").tag("corte_costituzionale")
+                }
+                .labelsHidden()
+                .frame(width: 190)
+                Button("Cerca") { Task { await cerca(cliente) } }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(ricerca.trimmingCharacters(in: .whitespaces).isEmpty || cercando)
+            }
+            .padding(12)
+            Divider()
+
+            if cercando {
+                ProgressView("Ricerca nelle fonti ufficiali…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let errore {
+                ContentUnavailableView("Ricerca non riuscita", systemImage: "exclamationmark.triangle",
+                                       description: Text(errore))
+            } else if risultati.isEmpty {
+                ContentUnavailableView(cercato ? "Nessun risultato" : "Cercate una pronuncia",
+                                       systemImage: "text.magnifyingglass",
+                                       description: Text(cercato
+                                           ? "Provate con parole diverse o più generiche."
+                                           : "Lex Pro cerca solo nelle fonti ufficiali e vi porta al testo integrale."))
+            } else {
+                HSplitView {
+                    List(risultati, selection: $selezione) { p in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(p.estremi).font(.headline)
+                            Text("\(p.organo) · \(p.data)").font(.caption).foregroundStyle(.secondary)
+                            if let estratto = p.estratto {
+                                Text(evidenzia(estratto)).font(.callout).lineLimit(3)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .frame(minWidth: 340, idealWidth: 420)
+
+                    dettaglio
+                        .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var dettaglio: some View {
+        if let p = risultati.first(where: { $0.id == selezione }), let url = URL(string: p.url) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(p.estremi).font(.headline).lineLimit(1)
+                    Spacer()
+                    Button("Copia citazione") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString("\(p.organo), \(p.estremi), \(p.data)", forType: .string)
+                    }
+                    Button("Apri nel browser") { apriURL(url) }
+                }
+                .padding(10)
+                Divider()
+                PaginaWeb(url: url)
+            }
+        } else {
+            ContentUnavailableView("Scegliete una pronuncia", systemImage: "doc.text",
+                                   description: Text("Leggete sempre il testo integrale prima di citarla."))
+        }
+    }
+
+    private func cerca(_ cliente: ClienteLexPro) async {
+        let testo = ricerca.trimmingCharacters(in: .whitespaces)
+        guard !testo.isEmpty else { return }
+        cercando = true
+        errore = nil
+        defer { cercando = false; cercato = true }
+        do {
+            let r = try await cliente.cercaArchivio(testo, fonte: fonte.isEmpty ? nil : fonte, limite: 30)
+            risultati = r.risultati
+            selezione = r.risultati.first?.id
+        } catch {
+            risultati = []
+            errore = error.localizedDescription
+        }
+    }
+
+    /// Le parole trovate arrivano tra parentesi quadre: le mettiamo in grassetto.
+    private func evidenzia(_ estratto: String) -> AttributedString {
+        var risultato = AttributedString()
+        var grassetto = false
+        var pezzo = ""
+        func chiudi() {
+            var a = AttributedString(pezzo)
+            if grassetto { a.inlinePresentationIntent = .stronglyEmphasized }
+            risultato += a
+            pezzo = ""
+        }
+        for ch in estratto {
+            if ch == "[" { chiudi(); grassetto = true } else if ch == "]" { chiudi(); grassetto = false } else { pezzo.append(ch) }
+        }
+        chiudi()
+        return risultato
+    }
+}

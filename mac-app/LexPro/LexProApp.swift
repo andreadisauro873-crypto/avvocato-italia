@@ -4,11 +4,13 @@ import SwiftData
 @main
 struct LexProApp: App {
     @State private var navigazione = Navigazione()
+    @State private var account = AccountLexPro()
 
     var body: some Scene {
         WindowGroup("Lex Pro", id: "principale") {
             ContentView()
                 .environment(navigazione)
+                .environment(account)
                 .frame(minWidth: 960, minHeight: 620)
         }
         .modelContainer(for: Scadenza.self)
@@ -33,37 +35,50 @@ struct LexProApp: App {
 
         Settings {
             ImpostazioniView()
+                .environment(account)
         }
     }
 }
 
 enum Sezione: String, CaseIterable, Identifiable, Hashable {
-    case termini, scadenze, norme
+    case sentenze, verifica, norme, termini, scadenze
     var id: String { rawValue }
+
+    /// Sezioni che richiedono l'abbonamento Lex Pro.
+    var isPro: Bool { self == .sentenze || self == .verifica }
 
     var titolo: String {
         switch self {
+        case .sentenze: return "Sentenze"
+        case .verifica: return "Verifica di un atto"
+        case .norme: return "Norme"
         case .termini: return "Calcolo termini"
         case .scadenze: return "Scadenze"
-        case .norme: return "Norme"
         }
     }
 
     var icona: String {
         switch self {
+        case .sentenze: return "text.magnifyingglass"
+        case .verifica: return "checkmark.seal"
+        case .norme: return "book.closed"
         case .termini: return "calendar.badge.clock"
         case .scadenze: return "checklist"
-        case .norme: return "book.closed"
         }
     }
 
     var scorciatoia: KeyEquivalent {
         switch self {
-        case .termini: return "1"
-        case .scadenze: return "2"
+        case .sentenze: return "1"
+        case .verifica: return "2"
         case .norme: return "3"
+        case .termini: return "4"
+        case .scadenze: return "5"
         }
     }
+
+    static let ricerca: [Sezione] = [.sentenze, .verifica, .norme]
+    static let studio: [Sezione] = [.termini, .scadenze]
 }
 
 @Observable

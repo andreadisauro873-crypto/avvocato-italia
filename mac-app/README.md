@@ -7,7 +7,12 @@ App nativa per macOS (14 Sonoma e successivi) per gli avvocati italiani. Questa 
 - **Norme**: apertura di articoli e atti su Normattiva scrivendo, per esempio, "art. 2059 c.c.".
 - **Barra dei menu**: ricerca rapida di una norma senza aprire la finestra principale.
 
-Le prossime parti (ricerca sentenze, verifica delle citazioni in un atto, archivio dello studio, abbonamenti) useranno il server in `../lex-pro-server`.
+Parte Pro (serve la chiave Lex Pro, da inserire in Impostazioni › Lex Pro):
+
+- **Sentenze**: ricerca nell'archivio di pronunce ufficiali del servizio Lex Pro (`../lex-pro-server`), con il testo integrale dentro l'app.
+- **Verifica di un atto**: si trascina un atto Word, PDF o RTF. Le citazioni (Cassazione, Corte costituzionale, Consiglio di Stato e TAR, leggi e decreti, articoli di codice) vengono riconosciute sul Mac; a Lex Pro vanno solo gli estremi. Esito: corretta, da controllare (norma con segnali di modifica), non trovata, da verificare a mano. Il riconoscimento delle citazioni funziona anche senza chiave.
+
+Da fare: abbonamenti in-app dell'App Store e archivio dello studio.
 
 ## Struttura
 
