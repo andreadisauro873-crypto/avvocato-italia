@@ -1,7 +1,7 @@
 ---
 name: ricerca-normativa
 description: Usare quando l'utente chiede il testo di una norma italiana o europea, la versione vigente di un articolo, le modifiche nel tempo, una legge regionale, un regolamento o una direttiva UE, o il recepimento di una direttiva in Italia.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # Ricerca normativa su fonti ufficiali

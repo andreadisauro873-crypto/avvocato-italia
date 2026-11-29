@@ -1,7 +1,7 @@
 ---
 name: verifica-citazioni
 description: Usare quando l'utente chiede di controllare, verificare o validare le citazioni di un atto, parere, ricorso, sentenza o bozza (es. "controlla che queste sentenze esistano", "verifica le citazioni"), oppure prima di consegnare qualsiasi testo giuridico che contiene riferimenti a sentenze o norme.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # Verifica delle citazioni giuridiche

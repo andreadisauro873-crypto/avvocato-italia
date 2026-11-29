@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Server MCP "fonti-giuridiche-it" per il plugin Avvocato Italia.
+Server MCP "fonti-giuridiche-it" per il plugin Lex.
 
 Solo libreria standard di Python (3.9+): nessuna installazione richiesta.
 Parla il protocollo MCP su stdio (JSON-RPC, un messaggio per riga).
@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 
 SERVER_NAME = "fonti-giuridiche-it"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 
 # ---------------------------------------------------------------------------
 # Catalogo fonti
@@ -531,7 +531,7 @@ def leggi_fonte_ufficiale(url, max_caratteri=20000):
         time.sleep(attesa)
     _ultimo_accesso[host] = time.time()
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; AvvocatoItaliaPlugin/0.1; consultazione puntuale)",
+        "User-Agent": "Mozilla/5.0 (compatible; LexPlugin/0.3; consultazione puntuale)",
         "Accept-Language": "it-IT,it;q=0.9"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:

@@ -1,4 +1,4 @@
-# Avvocato Italia – plugin per Claude (versione 0.1, MVP)
+# Lex – plugin per Claude (versione 0.3)
 
 Plugin per avvocati che fa cercare a Claude giurisprudenza e normativa italiana ed europea **sulle fonti ufficiali**, verifica le citazioni e indica per ogni fonte il livello di affidabilità. Regola di base: Claude non deve mai inventare una sentenza. Ogni citazione esce con link alla fonte e con uno stato: VERIFICATA, DA RISCONTRARE oppure NON VERIFICATA.
 
@@ -27,7 +27,7 @@ Il server usa solo Python 3 standard: non servono librerie né chiavi API.
 ### Dall'app Claude (senza terminale)
 
 1. Apri l'app Claude sul computer, vai su **Personalizza > Plugin**.
-2. Scegli **Aggiungi > Carica plugin** e seleziona il file `avvocato-italia.zip`.
+2. Scegli **Aggiungi > Carica plugin** e seleziona il file `lex.zip`.
    In alternativa, quando il plugin sarà su GitHub: **Aggiungi marketplace** e incolla l'indirizzo del repository.
 3. Il server delle fonti è un piccolo programma Python: funziona nelle sessioni Cowork che girano sul tuo computer e in Claude Code. Serve **Python 3.9 o successivo** (su Mac è già presente; su Windows installarlo da python.org e, se `python3` non esiste, usare `python` nel file `.mcp.json`).
 
@@ -35,7 +35,7 @@ Il server usa solo Python 3 standard: non servono librerie né chiavi API.
 
 ```
 /plugin marketplace add /percorso/di/plugin-avvocato
-/plugin install avvocato-italia@studio-legale
+/plugin install lex@studio-legale
 ```
 
 Poi `/mcp` deve mostrare `fonti-giuridiche-it` connesso. Prova: `/cerca-sentenze responsabilità del custode ex art. 2051 c.c.`

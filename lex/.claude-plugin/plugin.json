@@ -1,7 +1,7 @@
 {
-  "name": "avvocato-italia",
-  "version": "0.2.0",
-  "description": "Ricerca di giurisprudenza e normativa italiana ed europea su fonti ufficiali, con verifica delle citazioni e valutazione dell'affidabilità delle fonti.",
+  "name": "lex",
+  "version": "0.3.0",
+  "description": "Lex: ricerca di giurisprudenza e normativa italiana ed europea su fonti ufficiali, con verifica delle citazioni e valutazione dell'affidabilità delle fonti.",
   "author": {
     "name": "Mario"
   },

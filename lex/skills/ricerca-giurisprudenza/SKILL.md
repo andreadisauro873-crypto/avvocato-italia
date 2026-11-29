@@ -1,7 +1,7 @@
 ---
 name: ricerca-giurisprudenza
 description: Usare quando l'utente (avvocato o giurista) chiede di trovare sentenze, orientamenti giurisprudenziali, precedenti o massime su un tema di diritto italiano o europeo (Cassazione, Sezioni Unite, Corte costituzionale, Consiglio di Stato, TAR, Corte dei conti, giustizia tributaria, CGUE, CEDU), o chiede "cosa dice la giurisprudenza su...".
-version: 0.2.0
+version: 0.3.0
 ---
 
 # Ricerca di giurisprudenza su fonti affidabili
