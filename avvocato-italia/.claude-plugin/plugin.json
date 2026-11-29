@@ -1,0 +1,19 @@
+{
+  "name": "avvocato-italia",
+  "version": "0.2.0",
+  "description": "Ricerca di giurisprudenza e normativa italiana ed europea su fonti ufficiali, con verifica delle citazioni e valutazione dell'affidabilità delle fonti.",
+  "author": {
+    "name": "Mario"
+  },
+  "license": "MIT",
+  "keywords": [
+    "avvocato",
+    "giurisprudenza",
+    "cassazione",
+    "normattiva",
+    "eur-lex",
+    "diritto italiano",
+    "citazioni"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}

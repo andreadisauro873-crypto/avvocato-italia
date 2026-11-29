@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fonti-giuridiche-it": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/fonti_giuridiche.py"]
+    }
+  }
+}

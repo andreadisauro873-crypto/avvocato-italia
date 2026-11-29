@@ -1,0 +1,11 @@
+{
+  "name": "studio-legale",
+  "owner": { "name": "Mario" },
+  "plugins": [
+    {
+      "name": "avvocato-italia",
+      "source": "./avvocato-italia",
+      "description": "Ricerca giuridica italiana su fonti ufficiali con verifica delle citazioni."
+    }
+  ]
+}
