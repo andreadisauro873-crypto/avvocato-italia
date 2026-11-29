@@ -345,10 +345,15 @@ class Gestore(BaseHTTPRequestHandler):
                 r = c.execute("SELECT chiave FROM chiavi_da_consegnare WHERE session_id=?", (sid,)).fetchone()
                 if r:
                     c.execute("DELETE FROM chiavi_da_consegnare WHERE session_id=?", (sid,))
-            testo = ("<h1>Benvenuto in Lex Pro</h1><p>La tua chiave (mostrata una sola volta, conservala):</p>"
-                     "<pre style='font-size:18px'>%s</pre><p>Inseriscila nel plugin Lex Pro quando Claude la chiede.</p>" % html.escape(r["chiave"])
+            testo = ("<h1>Benvenuto in Lex Pro</h1><p>Il pagamento è confermato. Questa è la tua chiave personale: viene mostrata <strong>una sola volta</strong>, copiala e conservala.</p>"
+                     "<pre style='font-size:18px'>%s</pre><ol><li>Apri Claude e installa il plugin <strong>Lex Pro</strong>.</li><li>Quando Claude la chiede, incolla questa chiave.</li></ol>" % html.escape(r["chiave"])
                      if r else "<h1>Lex Pro</h1><p>Chiave già consegnata o pagamento non ancora confermato: ricarica tra qualche secondo o scrivi all'assistenza.</p>")
-            corpo = ("<!doctype html><meta charset='utf-8'><title>Lex Pro</title><body style='font-family:system-ui;max-width:640px;margin:48px auto;padding:0 16px'>%s</body>" % testo).encode()
+            corpo = ("<!doctype html><html lang='it'><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Lex Pro</title>"
+                     "<style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f5f6f9;color:#1d2433;line-height:1.55}"
+                     "header{background:#12264a;color:#d6aa52;text-align:center;padding:28px 16px;font-size:36px}"
+                     "main{max-width:640px;margin:32px auto;padding:28px;background:#fff;border:1px solid #e3e6ec;border-radius:12px}"
+                     "h1{margin:0 0 12px;font-size:26px}pre{background:#12264a;color:#fff;padding:16px;border-radius:8px;white-space:pre-wrap;word-break:break-all}</style>"
+                     "<header>⚖</header><main>%s</main></html>" % testo).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
