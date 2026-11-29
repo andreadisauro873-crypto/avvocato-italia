@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "lex-pro": {
+      "type": "http",
+      "url": "https://INDIRIZZO-DEL-SERVER/mcp",
+      "headers": { "Authorization": "Bearer ${LEX_PRO_KEY}" }
+    }
+  }
+}

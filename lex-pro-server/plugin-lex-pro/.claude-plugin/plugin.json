@@ -1,0 +1,9 @@
+{
+  "name": "lex-pro",
+  "version": "0.1.0",
+  "description": "Lex Pro: abbonamento con archivio di giurisprudenza ufficiale indicizzato, controllo della vigenza e archivio privato dello studio. Richiede una chiave Lex Pro.",
+  "author": { "name": "Mario" },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["avvocato", "giurisprudenza", "vigenza", "studio legale"]
+}
