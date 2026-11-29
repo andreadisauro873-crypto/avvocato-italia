@@ -3,7 +3,8 @@
   "version": "0.3.0",
   "description": "Lex Plus: come Lex, con in più il server locale di strumenti (riconoscimento citazioni, link Normattiva, lettura testi ufficiali). Richiede Python 3.",
   "author": {
-    "name": "Mario"
+    "name": "andreadisauro873-crypto",
+    "url": "https://github.com/andreadisauro873-crypto"
   },
   "license": "MIT",
   "keywords": [
