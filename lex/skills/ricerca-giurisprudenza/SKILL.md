@@ -23,11 +23,11 @@ Obiettivo: trovare i provvedimenti pertinenti e riportarli **solo** con estremi 
 ## Procedura
 
 1. **Inquadra la questione**: istituto, norme coinvolte, materia (civile, penale, amministrativo, tributario, lavoro), periodo rilevante. Se la domanda è ambigua, scegli la lettura più probabile e dichiarala.
-2. **Individua le norme** con lo strumento `link_norma` (server `fonti-giuridiche-it`) e leggi il testo vigente con `leggi_fonte_ufficiale`.
-3. **Prepara le ricerche** con `query_ricerca_ufficiale` (tema + ambiti pertinenti) ed eseguile con lo strumento di ricerca web disponibile. Usa più formulazioni: termini tecnici, articolo di legge ("art. 2051 c.c." custodia), parole della massima.
+2. **Individua le norme** costruendo il link Normattiva come indicato in il file `references/fonti-e-link.md` di questa skill, e leggi il testo vigente con lo strumento di lettura web.
+3. **Prepara le ricerche** usando la ricerca web con `site:` sui domini ufficiali elencati in il file `references/fonti-e-link.md` di questa skill. Usa più formulazioni: termini tecnici, articolo di legge ("art. 2051 c.c." custodia), parole della massima.
 4. **Allarga con prudenza** a fonti di livello C (riviste, portali giuridici) solo per scoprire estremi; poi **riporta ogni estremo trovato** sulla fonte ufficiale.
-5. **Verifica ogni citazione**: passa gli estremi ad `analizza_citazione`, apri i link restituiti con `leggi_fonte_ufficiale` (o con la lettura web/PDF se è un PDF) e confronta organo, sezione, numero, data e contenuto.
-6. **Valuta l'affidabilità** di ogni URL con `valuta_affidabilita` quando non è evidente.
+5. **Verifica ogni citazione**: costruisci i link ufficiali con il file `references/fonti-e-link.md` di questa skill, aprili con la lettura web (o PDF) e confronta organo, sezione, numero, data e contenuto.
+6. **Valuta l'affidabilità** di ogni URL con la tabella dei livelli in il file `references/fonti-e-link.md` di questa skill.
 7. **Rispondi** con il formato sotto.
 
 ## Gerarchia delle fonti (dal più al meno autorevole)
@@ -59,4 +59,4 @@ Chiudi sempre con una riga che ricorda che la ricerca non sostituisce il control
 
 ## Limiti da dichiarare all'utente
 
-Non esiste un archivio pubblico completo di "tutte le sentenze": molte decisioni di merito non vengono pubblicate, SentenzeWeb copre solo gli ultimi anni della Cassazione e le banche dati più complete sono a pagamento. Dillo con chiarezza quando incide sul risultato. L'elenco completo delle fonti e dei limiti è restituito da `elenco_fonti`.
+Non esiste un archivio pubblico completo di "tutte le sentenze": molte decisioni di merito non vengono pubblicate, SentenzeWeb copre solo gli ultimi anni della Cassazione e le banche dati più complete sono a pagamento. Dillo con chiarezza quando incide sul risultato. L'elenco completo delle fonti e dei limiti è in il file `references/fonti-e-link.md` di questa skill.

@@ -1,0 +1,19 @@
+{
+  "name": "lex-plus",
+  "version": "0.3.0",
+  "description": "Lex Plus: come Lex, con in più il server locale di strumenti (riconoscimento citazioni, link Normattiva, lettura testi ufficiali). Richiede Python 3.",
+  "author": {
+    "name": "Mario"
+  },
+  "license": "MIT",
+  "keywords": [
+    "avvocato",
+    "giurisprudenza",
+    "cassazione",
+    "normattiva",
+    "eur-lex",
+    "diritto italiano",
+    "citazioni"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}

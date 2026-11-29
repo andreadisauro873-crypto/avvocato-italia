@@ -10,9 +10,9 @@ Scopo: dire per ogni citazione se è **esistente, corretta e pertinente**, con p
 
 ## Procedura
 
-1. Passa l'intero testo a `analizza_citazione` (server `fonti-giuridiche-it`). Ottieni l'elenco delle citazioni riconosciute con estremi e link di verifica. Leggi comunque il testo: se ci sono citazioni scritte in forma insolita che lo strumento non ha riconosciuto, aggiungile a mano.
+1. Leggi l'intero testo ed elenca tutte le citazioni (sentenze, ECLI, leggi, articoli di codice) con i loro estremi. Per ciascuna costruisci il link di verifica come indicato in il file `references/fonti-e-link.md` di questa skill.
 2. Per ogni citazione:
-   - apri i link con `leggi_fonte_ufficiale` (pagine HTML) o con la lettura web/PDF di Claude;
+   - apri i link con la lettura web o PDF;
    - se il link porta a un modulo di ricerca (SentenzeWeb, giustizia amministrativa), usa le query `site:` suggerite con la ricerca web; se non trovi nulla, indica all'utente i campi da compilare nel modulo (numero, anno, sezione);
    - confronta: organo, sezione, tipo di provvedimento, numero, anno, data, e **il principio attribuito** alla pronuncia.
    - per le norme: verifica che l'articolo esista, che il contenuto corrisponda e che la versione sia **vigente alla data rilevante** (abrogazioni, modifiche, sentenze di illegittimità costituzionale).

@@ -7,7 +7,12 @@
     {
       "name": "lex",
       "source": "./lex",
-      "description": "Lex: ricerca giuridica italiana su fonti ufficiali con verifica delle citazioni."
+      "description": "Lex: ricerca giuridica italiana ed europea su fonti ufficiali con verifica delle citazioni."
+    },
+    {
+      "name": "lex-plus",
+      "source": "./lex-plus",
+      "description": "Lex con server locale di strumenti (serve Python 3)."
     }
   ],
   "description": "Plugin per avvocati: ricerca giuridica su fonti ufficiali italiane ed europee."

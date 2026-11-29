@@ -5,4 +5,4 @@ argument-hint: <testo da controllare, oppure percorso di un file>
 
 Verifica le citazioni contenute in: $ARGUMENTS
 
-Se è un percorso di file, leggilo prima. Segui la skill `verifica-citazioni`: estrai le citazioni con `analizza_citazione`, riscontrale sulle fonti ufficiali e restituisci la tabella degli esiti con i link.
+Se è un percorso di file, leggilo prima. Segui la skill `verifica-citazioni`: estrai le citazioni, riscontrale sulle fonti ufficiali e restituisci la tabella degli esiti con i link.
