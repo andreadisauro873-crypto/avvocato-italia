@@ -10,7 +10,7 @@ version: 0.3.0
 
 1. **Normattiva** per leggi e codici statali (testo vigente e multivigente). Link costruiti come indicato in il file `references/fonti-e-link.md` di questa skill.
 2. **Gazzetta Ufficiale** per il testo pubblicato, gli atti non ancora su Normattiva, i comunicati e le rettifiche.
-3. **EUR-Lex** per il diritto UE (regolamenti, direttive, versioni consolidate, misure nazionali di recepimento).
+3. **EUR-Avvocato Italia** per il diritto UE (regolamenti, direttive, versioni consolidate, misure nazionali di recepimento).
 4. **Bollettini regionali** e siti dei Consigli regionali per le leggi regionali.
 5. Lavori preparatori e dossier di **Senato e Camera** per l'interpretazione storica.
 

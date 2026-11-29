@@ -36,7 +36,7 @@ Codici (attenzione all'allegato, verificato):
 - **Corte costituzionale**: `https://www.cortecostituzionale.it/scheda-pronuncia/<anno>/<numero>` (testo, massime, ECLI). ECLI: `ECLI:IT:COST:<anno>:<numero>`.
 - **Cassazione**: SentenzeWeb `https://www.italgiure.giustizia.it/sncass/` (gratuito, ultimi anni, ricerca con modulo). Ricerca web: `site:italgiure.giustizia.it "<numero>" <anno>`. ECLI: `ECLI:IT:CASS:<anno>:<numero>CIV` oppure `PEN`. Distinguere numero di sentenza e numero di massima (Rv.), data di deposito e di udienza, civile e penale.
 - **Consiglio di Stato, TAR, CGARS**: `https://www.giustizia-amministrativa.it/` (ricerca provvedimenti). Ricerca web: `site:giustizia-amministrativa.it "<numero>/<anno>"`. Per i TAR indicare sede e sezione.
-- **CGUE / Tribunale UE**: CURIA `https://curia.europa.eu/juris/liste.jsf?num=C-<n>/<aa>&language=it`; EUR-Lex sentenza `https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:6<AAAA>CJ<nnnn>` (es. C-311/18 → 62018CJ0311; Tribunale: TJ). Ordinanze e conclusioni hanno codici diversi.
+- **CGUE / Tribunale UE**: CURIA `https://curia.europa.eu/juris/liste.jsf?num=C-<n>/<aa>&language=it`; EUR-Avvocato Italia sentenza `https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:6<AAAA>CJ<nnnn>` (es. C-311/18 → 62018CJ0311; Tribunale: TJ). Ordinanze e conclusioni hanno codici diversi.
 - **ECLI in generale**: `https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=ecli:<ECLI>` per l'UE; e-Justice per gli altri paesi.
 - **CEDU**: HUDOC `https://hudoc.echr.coe.int/`.
 
