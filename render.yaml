@@ -1,0 +1,24 @@
+# Configurazione automatica per Render (render.com): New > Blueprint > questo repository.
+services:
+  - type: web
+    name: lex-pro
+    runtime: docker
+    dockerfilePath: ./lex-pro-server/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: dati-lex-pro
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: LEX_PRO_ADMIN_TOKEN
+        generateValue: true
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: LINK_PRO
+        sync: false
+      - key: LINK_STUDIO
+        sync: false

@@ -1,6 +1,6 @@
-# Lex – ricerca giuridica italiana su fonti ufficiali
+# Lex Italia – ricerca giuridica italiana su fonti ufficiali
 
-Lex aiuta avvocati e giuristi a cercare giurisprudenza e normativa italiana ed europea **solo su fonti ufficiali** (Normattiva, Gazzetta Ufficiale, Cassazione, Corte costituzionale, Giustizia amministrativa, Corte dei conti, giustizia tributaria, EUR-Lex, CURIA, HUDOC) e a verificare le citazioni. Ogni citazione esce con il link alla fonte, il livello di affidabilità e uno stato: VERIFICATA, DA RISCONTRARE o NON VERIFICATA. Lex non inventa sentenze e lo dice quando una fonte non è accessibile.
+Lex Italia aiuta avvocati e giuristi a cercare giurisprudenza e normativa italiana ed europea **solo su fonti ufficiali** (Normattiva, Gazzetta Ufficiale, Cassazione, Corte costituzionale, Giustizia amministrativa, Corte dei conti, giustizia tributaria, EUR-Lex, CURIA, HUDOC) e a verificare le citazioni. Ogni citazione esce con il link alla fonte, il livello di affidabilità e uno stato: VERIFICATA, DA RISCONTRARE o NON VERIFICATA. Lex non inventa sentenze e lo dice quando una fonte non è accessibile.
 
 ## Comandi
 

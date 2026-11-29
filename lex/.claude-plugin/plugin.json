@@ -1,9 +1,10 @@
 {
-  "name": "lex",
-  "version": "0.3.0",
-  "description": "Lex: ricerca di giurisprudenza e normativa italiana ed europea su fonti ufficiali, con verifica delle citazioni e valutazione dell'affidabilità delle fonti.",
+  "name": "lex-italia",
+  "version": "0.4.0",
+  "description": "Lex Italia: ricerca di giurisprudenza e normativa italiana ed europea su fonti ufficiali (Normattiva, Cassazione, Corte costituzionale, EUR-Lex), con verifica delle citazioni e livello di affidabilità delle fonti.",
   "author": {
-    "name": "Mario"
+    "name": "Mario",
+    "url": "https://github.com/andreadisauro873-crypto"
   },
   "license": "MIT",
   "keywords": [
@@ -15,5 +16,8 @@
     "diritto italiano",
     "citazioni"
   ],
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "displayName": "Lex Italia",
+  "homepage": "https://github.com/andreadisauro873-crypto/avvocato-italia",
+  "repository": "https://github.com/andreadisauro873-crypto/avvocato-italia"
 }

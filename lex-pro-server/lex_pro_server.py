@@ -39,6 +39,9 @@ import fonti_giuridiche as fg  # noqa: E402  (strumenti di Lex Plus)
 VERSIONE = "0.1.0"
 DB_PATH = os.environ.get("LEX_PRO_DB", os.path.join(QUI, "lexpro.db"))
 STRIPE_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+ADMIN_TOKEN = os.environ.get("LEX_PRO_ADMIN_TOKEN", "")
+SITO = os.path.join(QUI, "sito")
+PAGINE = {"/": "index.html", "/privacy": "privacy.html", "/termini": "termini.html"}
 LIMITI = {"pro": {"richieste_giorno": 500, "documenti_studio": 0},
           "studio": {"richieste_giorno": 2500, "documenti_studio": 5000},
           "prova": {"richieste_giorno": 100, "documenti_studio": 50}}
@@ -355,6 +358,18 @@ class Gestore(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             return self._json(200, {"ok": True, "versione": VERSIONE})
+        if self.path.split("?")[0] in PAGINE:
+            with open(os.path.join(SITO, PAGINE[self.path.split("?")[0]]), encoding="utf-8") as f:
+                pagina = f.read()
+            pagina = (pagina.replace("{{LINK_PRO}}", os.environ.get("LINK_PRO", "#prezzi"))
+                      .replace("{{LINK_STUDIO}}", os.environ.get("LINK_STUDIO", "#prezzi")))
+            corpo = pagina.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+            return
         if self.path == "/mcp":
             self.send_response(405)
             self.send_header("Allow", "POST")
@@ -371,6 +386,16 @@ class Gestore(BaseHTTPRequestHandler):
         if n > 10_000_000:
             return self._json(413, {"errore": "richiesta troppo grande"})
         corpo = self.rfile.read(n)
+        if self.path == "/admin/chiavi":
+            tok = self.headers.get("Authorization", "")[7:]
+            if not ADMIN_TOKEN or not hmac.compare_digest(tok.encode(), ADMIN_TOKEN.encode()):
+                return self._json(401, {"errore": "non autorizzato"})
+            d = json.loads(corpo or b"{}")
+            try:
+                k = nuova_chiave(d["email"], d.get("piano", "prova"), d.get("studio"), d.get("giorni", 14 if d.get("piano", "prova") == "prova" else None))
+            except (KeyError, ValueError) as e:
+                return self._json(400, {"errore": str(e)})
+            return self._json(200, {"chiave": k})
         if self.path == "/stripe/webhook":
             if not verifica_firma_stripe(corpo, self.headers.get("Stripe-Signature"), STRIPE_SECRET):
                 return self._json(400, {"errore": "firma non valida"})

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lex Pro – ricerca giuridica verificata per avvocati</title>
+<meta name="description" content="Lex Pro: giurisprudenza e normativa italiana da fonti ufficiali, citazioni verificate, controllo della vigenza e archivio dello studio, dentro Claude.">
+<style>
+:root{--blu:#12264a;--oro:#d6aa52;--testo:#1d2433;--quieto:#5b6475;--sfondo:#fff;--riquadro:#f5f6f9;--bordo:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--testo:#e8ebf2;--quieto:#a3abbb;--sfondo:#0f1626;--riquadro:#18213a;--bordo:#2a3554}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--testo);background:var(--sfondo);line-height:1.55}
+header{background:var(--blu);color:#fff;padding:56px 16px 64px;text-align:center}
+header h1{font-size:clamp(28px,5vw,44px);margin:0 0 12px}header p{max-width:640px;margin:0 auto;font-size:18px;opacity:.9}
+.bilancia{font-size:44px;color:var(--oro)}
+main{max-width:960px;margin:0 auto;padding:0 16px}
+section{padding:48px 0;border-bottom:1px solid var(--bordo)}h2{font-size:26px;margin:0 0 20px}
+.griglia{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--riquadro);border:1px solid var(--bordo);border-radius:12px;padding:20px}
+.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0;color:var(--quieto)}
+.prezzo{font-size:34px;font-weight:700;margin:8px 0}.prezzo small{font-size:15px;font-weight:400;color:var(--quieto)}
+.btn{display:inline-block;margin-top:16px;background:var(--oro);color:#12264a;font-weight:700;padding:12px 20px;border-radius:8px;text-decoration:none}
+ul{padding-left:20px}footer{max-width:960px;margin:0 auto;padding:32px 16px;color:var(--quieto);font-size:14px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <div class="bilancia">⚖</div>
+  <h1>Lex Pro</h1>
+  <p>La ricerca giuridica dentro Claude, solo da fonti ufficiali. Ogni sentenza citata ha il suo link e il suo stato di verifica. Niente citazioni inventate.</p>
+</header>
+<main>
+<section>
+  <h2>Cosa aggiunge a Lex gratuito</h2>
+  <div class="griglia">
+    <div class="card"><h3>Archivio indicizzato</h3><p>Pronunce ufficiali già raccolte e ricercabili per parole, con estremi, data e link alla fonte.</p></div>
+    <div class="card"><h3>Controllo vigenza</h3><p>Ti avvisa se un articolo citato nel tuo atto risulta abrogato, modificato o toccato dalla Corte costituzionale.</p></div>
+    <div class="card"><h3>Archivio dello studio</h3><p>Le sentenze di merito che già possiedi diventano ricercabili, visibili solo al tuo studio.</p></div>
+    <div class="card"><h3>Verifica citazioni</h3><p>Riconosce le citazioni di un atto e prepara i link ufficiali di Normattiva, Corte costituzionale, Cassazione, EUR-Lex e CURIA.</p></div>
+  </div>
+</section>
+<section id="prezzi">
+  <h2>Prezzi</h2>
+  <div class="griglia">
+    <div class="card"><h3>Pro</h3><div class="prezzo">29 € <small>/ mese + IVA</small></div><p>Per l'avvocato singolo. Archivio, vigenza, verifica citazioni. 14 giorni di prova gratuita.</p><a class="btn" href="{{LINK_PRO}}">Prova Lex Pro</a></div>
+    <div class="card"><h3>Studio</h3><div class="prezzo">99 € <small>/ mese + IVA</small></div><p>Fino a 5 avvocati. Tutto Pro più l'archivio privato dello studio (fino a 5.000 documenti).</p><a class="btn" href="{{LINK_STUDIO}}">Prova Lex Pro Studio</a></div>
+  </div>
+  <p>Disdici quando vuoi dal link nella ricevuta di Stripe. Dopo il pagamento ricevi la chiave da inserire nel plugin.</p>
+</section>
+<section>
+  <h2>Come si usa</h2>
+  <ol>
+    <li>Installa il plugin <strong>Lex</strong> dalla libreria di Claude (gratuito).</li>
+    <li>Scegli un piano qui sopra e copia la chiave che ti viene mostrata dopo il pagamento.</li>
+    <li>Installa il plugin <strong>Lex Pro</strong> e inserisci la chiave.</li>
+  </ol>
+</section>
+<section>
+  <h2>Avvertenze</h2>
+  <p>Lex Pro è uno strumento di ricerca: non fornisce pareri legali e non sostituisce la verifica dell'avvocato. Non esiste un archivio pubblico completo delle sentenze; Lex Pro dichiara sempre le fonti consultate e i limiti della ricerca.</p>
+</section>
+</main>
+<footer>
+  Lex Pro · <a href="/privacy">Informativa privacy</a> · <a href="/termini">Condizioni d'uso</a>
+</footer>
+</body>
+</html>

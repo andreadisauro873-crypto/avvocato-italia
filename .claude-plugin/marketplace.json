@@ -5,9 +5,9 @@
   },
   "plugins": [
     {
-      "name": "lex",
+      "name": "lex-italia",
       "source": "./lex",
-      "description": "Lex: ricerca giuridica italiana ed europea su fonti ufficiali con verifica delle citazioni."
+      "description": "Lex Italia: ricerca giuridica italiana ed europea su fonti ufficiali con verifica delle citazioni."
     },
     {
       "name": "lex-plus",
