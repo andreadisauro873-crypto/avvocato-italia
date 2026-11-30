@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Versione di Xcode
@@ -20,17 +22,9 @@ jobs:
           xcodebuild -project mac-app/LexPro.xcodeproj -scheme LexPro \
             -configuration Debug -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO build
-
-  anteprima:
-    # App già compilata da scaricare e provare (senza firma Apple).
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: macos-15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
+      # Anteprima già compilata da scaricare e provare (senza firma Apple), solo dopo un push.
       - name: Compilazione per Mac Intel e Apple Silicon
+        if: github.event_name == 'push'
         run: |
           xcodebuild -project mac-app/LexPro.xcodeproj -scheme LexPro \
             -configuration Release -destination 'generic/platform=macOS' \
@@ -38,12 +32,14 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             build
       - name: Preparazione del file da scaricare
+        if: github.event_name == 'push'
         run: |
           mkdir -p pacchetto
           ditto "build/Build/Products/Release/LexPro.app" "pacchetto/Lex Pro.app"
           codesign --verify --deep "pacchetto/Lex Pro.app"
           ditto -c -k --sequesterRsrc --keepParent "pacchetto/Lex Pro.app" "Lex-Pro-anteprima.zip"
       - name: Pubblicazione come anteprima
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
