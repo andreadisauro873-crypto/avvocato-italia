@@ -9,6 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "LexCore"),
-        .testTarget(name: "LexCoreTests", dependencies: ["LexCore"]),
+        .testTarget(name: "LexCoreTests", dependencies: ["LexCore"], resources: [.copy("Firme")]),
     ]
 )
