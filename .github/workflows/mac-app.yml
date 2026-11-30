@@ -1,0 +1,22 @@
+name: App Mac
+
+on:
+  push:
+    paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
+  pull_request:
+    paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versione di Xcode
+        run: xcodebuild -version
+      - name: Prove del calcolo dei termini e delle norme
+        run: swift test --package-path mac-app/LexCore
+      - name: Compilazione dell'app
+        run: |
+          xcodebuild -project mac-app/LexPro.xcodeproj -scheme LexPro \
+            -configuration Debug -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO build
