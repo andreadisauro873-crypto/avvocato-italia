@@ -5,6 +5,13 @@ App nativa per macOS (14 Sonoma e successivi) per gli avvocati italiani. Parte g
 - **Oggi**: pagina iniziale con le scadenze della settimana, un termine e una norma "al volo".
 - **Pratiche**: cliente, controparte, ufficio, numero di ruolo; le scadenze della pratica compaiono da sole.
 - **Calcolatori**: contributo unificato (art. 13 d.P.R. 115/2002) e interessi legali anno per anno, con tassi modificabili.
+- **Assistente AI** (Claude Opus 5.5 di Anthropic): riassunti di atti, termini che ne derivano, punti deboli dell'atto avversario, bozze di diffide, lettere e atti, sulla pratica scelta e sui documenti trascinati (PDF, Word, RTF, XML, anche dentro un p7m). Usa la chiave API personale dell'avvocato, salvata nel Portachiavi; i testi partono verso Anthropic solo quando si preme Invia e non passano dal servizio Lex Pro. Risposte in streaming, profondità regolabile, ripiego automatico lato server se il modello declina. Senza chiave risponde con esempi.
+- **Firme digitali**: verifica di p7m (CAdES, anche buste annidate), PDF firmati (PAdES, con controllo delle modifiche dopo la firma), XML firmati (XAdES), marche temporali (tsd, m7m, tsr). Mostra titolare, codice fiscale, certificatore, validità, firma qualificata, ed estrae il documento firmato. I certificatori fidati si scaricano dall'elenco ufficiale AgID nelle Impostazioni.
+- **Controllo deposito**: controlla la busta per il PCT (formati, firme, PDF nativi, dimensione) prima del deposito.
+- **Modelli di atti**: procura, relata di notifica PEC, attestazione di conformità, diffida, mandato, istanza di visibilità, compilati con i dati dello studio e della pratica; esportazione per Word.
+- **Tempo e parcelle**: cronometro (anche dalla barra dei menu), registro delle attività, grafico delle ore per pratica e preavviso di parcella.
+- **Compensi**: parametri del d.m. 55/2014 per fasi, con prospetto di spese generali, cassa, IVA e ritenuta.
+- **Strumenti**: conflitto di interessi su tutte le pratiche, controllo di codice fiscale, partita IVA e IBAN.
 - **Cerca ovunque** (⌘K): sezioni, pratiche, scadenze, norme e azioni rapide.
 - **Benvenuto** al primo avvio, con dati di esempio da caricare.
 - **Calcolo termini**: termini processuali civili a giorni, mesi o anni, in avanti o a ritroso, con sospensione feriale (1–31 agosto, legge 742/1969), sabato e festivi (art. 155 c.p.c.), Pasqua e santo patrono. Spiega ogni passaggio del calcolo.

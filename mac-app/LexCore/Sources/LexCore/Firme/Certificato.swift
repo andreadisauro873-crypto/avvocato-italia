@@ -35,7 +35,7 @@ public struct CertificatoFirma: Hashable, Sendable, Identifiable {
         return dal <= data && data <= al
     }
 
-    init?(der: Data) {
+    public init?(der: Data) {
         guard let cert = try? NodoASN1.leggi(der), let tbs = cert[0], tbs.etichetta == 0x30 else { return nil }
         // Il campo versione [0] è facoltativo.
         var i = tbs[0]?.contestuale == true ? 1 : 0

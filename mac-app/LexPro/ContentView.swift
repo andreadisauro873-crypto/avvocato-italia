@@ -12,6 +12,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $navigazione.sezione) {
                 riga(.oggi)
+                riga(.assistente)
                 ForEach(Sezione.gruppi) { gruppo in
                     Section(gruppo.titolo) {
                         ForEach(gruppo.sezioni) { riga($0) }
@@ -39,6 +40,7 @@ struct ContentView: View {
         } detail: {
             switch navigazione.sezione ?? .oggi {
             case .oggi: OggiView()
+            case .assistente: AssistenteView()
             case .sentenze: RicercaSentenzeView()
             case .verifica: VerificaAttoView()
             case .norme: NormeView()

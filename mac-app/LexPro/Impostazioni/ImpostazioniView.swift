@@ -15,10 +15,16 @@ struct ImpostazioniView: View {
         TabView {
             ImpostazioniGenerali()
                 .tabItem { Label("Generali", systemImage: "gearshape") }
+            ImpostazioniStudio()
+                .tabItem { Label("Studio", systemImage: "building.columns") }
+            ImpostazioniAssistente()
+                .tabItem { Label("Assistente", systemImage: "sparkles") }
+            ImpostazioniFirme()
+                .tabItem { Label("Firme", systemImage: "signature") }
             ImpostazioniLexPro()
                 .tabItem { Label("Lex Pro", systemImage: "checkmark.seal") }
         }
-        .frame(width: 500)
+        .frame(width: 560)
     }
 }
 

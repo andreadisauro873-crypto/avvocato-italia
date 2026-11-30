@@ -433,6 +433,9 @@ public enum VerificaFirme {
     nonisolated(unsafe) static var diagnosi: [String] = []
 
     static func controllaCMS(_ der: Data, staccato: Data?, certificati: [CertificatoFirma], certificatori: [Data]) -> [EsitoCMS] {
+        let sd = (try? NodoASN1.leggi(der))?.contesto(0)?[0]
+        let infos = sd?.figli.last?.figli ?? []
+        let contenuto = staccato ?? sd?[2]?.contesto(0)?[0]?.contenuto
         #if canImport(Security) && os(macOS)
         var decoder: CMSDecoder?
         guard CMSDecoderCreate(&decoder) == errSecSuccess, let decoder else { return [] }
@@ -455,21 +458,25 @@ public enum VerificaFirme {
             var codice: OSStatus = 0
             let st = CMSDecoderCopySignerStatus(decoder, i, politica, false, &esito, &fiducia, &codice)
             diagnosi.append("signer \(i): \(st) stato \(esito.rawValue) codice \(codice)")
-            let integra: Bool?
+            // Catena del certificato: certificatori del sistema più quelli importati.
+            var cert: SecCertificate?
+            CMSDecoderCopySignerCert(decoder, i, &cert)
+            var integra: Bool?
             var nota: String?
             switch esito {
             case .valid: integra = true
             case .invalidSignature: integra = false
-            case .needsDetachedContent:
-                integra = nil
-                nota = "Serve il documento firmato per controllare la firma."
             default:
-                integra = nil
-                nota = "La firma non è stata controllata (codice \(esito.rawValue))."
+                // Controllo diretto: impronta negli attributi firmati e firma con la chiave del certificato.
+                if infos.indices.contains(i), let cert, let contenuto {
+                    integra = verificaDiretta(infos[i], contenuto: contenuto, chiave: SecCertificateCopyKey(cert))
+                }
+                if integra == nil {
+                    nota = esito == .needsDetachedContent
+                        ? "Serve il documento firmato per controllare la firma."
+                        : "La firma non è stata controllata (codice \(esito.rawValue))."
+                }
             }
-            // Catena del certificato: certificatori del sistema più quelli importati.
-            var cert: SecCertificate?
-            CMSDecoderCopySignerCert(decoder, i, &cert)
             var riconosciuto: Bool?
             if let cert {
                 var trust: SecTrust?
@@ -490,6 +497,39 @@ public enum VerificaFirme {
         return []
         #endif
     }
+
+    #if canImport(Security) && os(macOS)
+    /// Verifica una SignerInfo senza CMSDecoder: serve per le marche temporali e i formati che il sistema non riconosce.
+    static func verificaDiretta(_ si: NodoASN1, contenuto: Data, chiave: SecKey?) -> Bool? {
+        guard let chiave, let algoritmoImpronta = si[2]?[0]?.oid, let firmati = si.contesto(0),
+              let firma = si.figli.first(where: { $0.etichetta == 0x04 })?.contenuto else { return nil }
+        // L'impronta del contenuto deve coincidere con l'attributo messageDigest.
+        let attesa = firmati.figli.first { $0[0]?.oid == "1.2.840.113549.1.9.4" }?[1]?[0]?.contenuto
+        guard let attesa, let calcolata = hash(contenuto, algoritmo: algoritmoImpronta) else { return nil }
+        guard attesa == calcolata else { return false }
+        // Gli attributi firmati si firmano codificati come SET.
+        var daVerificare = firmati.codifica
+        daVerificare[daVerificare.startIndex] = 0x31
+        let algoritmoFirma = si.figli.compactMap { $0.etichetta == 0x30 ? $0[0]?.oid : nil }.dropFirst().first ?? ""
+        let ecdsa = algoritmoFirma.hasPrefix("1.2.840.10045")
+        let pss = algoritmoFirma == "1.2.840.113549.1.1.10"
+        let algoritmo: SecKeyAlgorithm
+        switch (algoritmoImpronta, ecdsa, pss) {
+        case ("2.16.840.1.101.3.4.2.1", false, false): algoritmo = .rsaSignatureMessagePKCS1v15SHA256
+        case ("2.16.840.1.101.3.4.2.2", false, false): algoritmo = .rsaSignatureMessagePKCS1v15SHA384
+        case ("2.16.840.1.101.3.4.2.3", false, false): algoritmo = .rsaSignatureMessagePKCS1v15SHA512
+        case ("1.3.14.3.2.26", false, false): algoritmo = .rsaSignatureMessagePKCS1v15SHA1
+        case ("2.16.840.1.101.3.4.2.1", false, true): algoritmo = .rsaSignatureMessagePSSSHA256
+        case ("2.16.840.1.101.3.4.2.2", false, true): algoritmo = .rsaSignatureMessagePSSSHA384
+        case ("2.16.840.1.101.3.4.2.3", false, true): algoritmo = .rsaSignatureMessagePSSSHA512
+        case ("2.16.840.1.101.3.4.2.1", true, _): algoritmo = .ecdsaSignatureMessageX962SHA256
+        case ("2.16.840.1.101.3.4.2.2", true, _): algoritmo = .ecdsaSignatureMessageX962SHA384
+        case ("2.16.840.1.101.3.4.2.3", true, _): algoritmo = .ecdsaSignatureMessageX962SHA512
+        default: return nil
+        }
+        return SecKeyVerifySignature(chiave, algoritmo, daVerificare as CFData, firma as CFData, nil)
+    }
+    #endif
 
     static func hash(_ dati: Data, algoritmo oid: String) -> Data? {
         #if canImport(CryptoKit)

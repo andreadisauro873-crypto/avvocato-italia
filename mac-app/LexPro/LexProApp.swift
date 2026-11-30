@@ -5,10 +5,11 @@ import SwiftData
 struct LexProApp: App {
     @State private var navigazione = Navigazione()
     @State private var account = AccountLexPro()
+    @State private var cronometro = Cronometro()
     /// Un solo archivio per la finestra principale e le Impostazioni.
     private let archivio: ModelContainer = {
         do {
-            return try ModelContainer(for: Scadenza.self, Pratica.self)
+            return try ModelContainer(for: Scadenza.self, Pratica.self, Attivita.self)
         } catch {
             fatalError("Archivio dello studio non apribile: \(error)")
         }
@@ -19,6 +20,7 @@ struct LexProApp: App {
             ContentView()
                 .environment(navigazione)
                 .environment(account)
+                .environment(cronometro)
                 .frame(minWidth: 960, minHeight: 620)
         }
         .modelContainer(archivio)
@@ -50,6 +52,7 @@ struct LexProApp: App {
         MenuBarExtra("Lex Pro", systemImage: "building.columns") {
             RicercaRapidaView()
                 .environment(navigazione)
+                .environment(cronometro)
         }
         .menuBarExtraStyle(.window)
 
@@ -62,7 +65,7 @@ struct LexProApp: App {
 }
 
 enum Sezione: String, CaseIterable, Identifiable, Hashable {
-    case oggi
+    case oggi, assistente
     case sentenze, verifica, norme
     case pratiche, scadenze, tempo
     case firme, deposito, modelli
@@ -75,6 +78,7 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
     var titolo: String {
         switch self {
         case .oggi: return "Oggi"
+        case .assistente: return "Assistente AI"
         case .sentenze: return "Sentenze"
         case .verifica: return "Verifica di un atto"
         case .norme: return "Norme"
@@ -93,6 +97,7 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
     var icona: String {
         switch self {
         case .oggi: return "sun.max"
+        case .assistente: return "sparkles"
         case .sentenze: return "text.magnifyingglass"
         case .verifica: return "checkmark.seal"
         case .norme: return "book.closed"
@@ -111,6 +116,7 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
     var descrizione: String {
         switch self {
         case .oggi: return "Il riepilogo della giornata"
+        case .assistente: return "Riassunti, bozze e pareri su atti e pratiche, con Claude"
         case .sentenze: return "Cerca tra le pronunce ufficiali"
         case .verifica: return "Controlla le citazioni di un atto"
         case .norme: return "Apri articoli e leggi su Normattiva"
@@ -137,6 +143,7 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
         case .firme: return "7"
         case .deposito: return "8"
         case .calcolatori: return "9"
+        case .assistente: return "0"
         default: return nil
         }
     }
@@ -169,4 +176,8 @@ final class Navigazione {
     var sentenzaDaCercare: String?
     /// Pratica da mostrare aperta nella sezione Pratiche.
     var praticaDaAprire: String?
+    /// Pratica da preimpostare nell'assistente.
+    var praticaPerAssistente: String?
+    /// Documenti da allegare alla prossima domanda all'assistente.
+    var fileperAssistente: [URL] = []
 }

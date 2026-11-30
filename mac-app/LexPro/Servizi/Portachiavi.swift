@@ -4,9 +4,11 @@ import Security
 /// Conserva la chiave Lex Pro nel Portachiavi del Mac, non in chiaro.
 enum Portachiavi {
     private static let servizio = "it.avvocatoitalia.lexpro"
-    private static let account = "chiave-lex-pro"
+    static let lexPro = "chiave-lex-pro"
+    /// Chiave API personale per l'assistente (Claude di Anthropic).
+    static let assistente = "chiave-anthropic"
 
-    static func leggi() -> String? {
+    static func leggi(_ account: String = lexPro) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: servizio,
@@ -20,8 +22,8 @@ enum Portachiavi {
         return String(data: dati, encoding: .utf8)
     }
 
-    static func salva(_ chiave: String) {
-        cancella()
+    static func salva(_ chiave: String, account: String = lexPro) {
+        cancella(account)
         let attributi: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: servizio,
@@ -32,7 +34,7 @@ enum Portachiavi {
         SecItemAdd(attributi as CFDictionary, nil)
     }
 
-    static func cancella() {
+    static func cancella(_ account: String = lexPro) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: servizio,

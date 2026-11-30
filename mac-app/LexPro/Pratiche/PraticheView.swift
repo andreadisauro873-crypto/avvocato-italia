@@ -141,6 +141,12 @@ struct DettaglioPratica: View {
                         Text(pratica.nome).font(.system(size: 26, weight: .bold, design: .serif))
                     }
                     Spacer()
+                    Button {
+                        navigazione.praticaPerAssistente = pratica.nome
+                        navigazione.sezione = .assistente
+                    } label: {
+                        Label("Chiedi all'assistente", systemImage: "sparkles")
+                    }
                     Button("Modifica") { modifica = true }
                 }
 

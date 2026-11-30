@@ -3,9 +3,15 @@ import LexCore
 
 struct CalcolatoriView: View {
     enum Tipo: String, CaseIterable, Identifiable {
-        case contributo, interessi
+        case contributo, interessi, compensi
         var id: String { rawValue }
-        var titolo: String { self == .contributo ? "Contributo unificato" : "Interessi legali" }
+        var titolo: String {
+            switch self {
+            case .contributo: return "Contributo unificato"
+            case .interessi: return "Interessi legali"
+            case .compensi: return "Compensi"
+            }
+        }
     }
 
     @State private var tipo = Tipo.contributo
@@ -17,12 +23,13 @@ struct CalcolatoriView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 360)
+            .frame(width: 480)
             .padding(12)
             Divider()
             switch tipo {
             case .contributo: ContributoUnificatoView()
             case .interessi: InteressiLegaliView()
+            case .compensi: CompensiView()
             }
         }
         .navigationTitle("Calcolatori")

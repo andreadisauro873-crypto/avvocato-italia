@@ -213,6 +213,7 @@ struct IconaStato: View {
 // MARK: Dettaglio
 
 struct DettaglioFirme: View {
+    @Environment(Navigazione.self) private var navigazione
     let file: FileVerificato
     @State private var mostraDocumento = true
     @State private var copiato = false
@@ -250,6 +251,8 @@ struct DettaglioFirme: View {
         .toolbar {
             ToolbarItemGroup {
                 Toggle(isOn: $mostraDocumento) { Label("Anteprima", systemImage: "sidebar.right") }
+                Button { chiediAssistente() } label: { Label("Chiedi all'assistente", systemImage: "sparkles") }
+                    .help("Allega il documento firmato a una domanda all'assistente")
                 Button { apriDocumento() } label: { Label("Apri il documento", systemImage: "arrow.up.forward.app") }
                     .help("Apre \(r.nomeDocumento) con l'app predefinita")
                 Button { salvaDocumento() } label: { Label("Salva il documento…", systemImage: "square.and.arrow.down") }
@@ -286,6 +289,12 @@ struct DettaglioFirme: View {
         let url = cartella.appendingPathComponent(r.nomeDocumento)
         try r.documento.write(to: url)
         return url
+    }
+
+    private func chiediAssistente() {
+        guard let url = try? fileTemporaneo() else { return }
+        navigazione.fileperAssistente = [url]
+        navigazione.sezione = .assistente
     }
 
     private func apriDocumento() {
@@ -446,7 +455,7 @@ struct CardFirma: View {
         if !valore.isEmpty {
             GridRow {
                 Text(etichetta).foregroundStyle(.secondary)
-                Text(valore).foregroundStyle(colore ?? .primary).textSelection(.enabled)
+                Text(valore).foregroundStyle(colore ?? Color.primary).textSelection(.enabled)
             }
         }
     }
@@ -467,7 +476,7 @@ struct CardMarca: View {
                         marca.corrisponde == false ? "NON corrisponde al documento marcato." :
                         "Corrispondenza non controllabile senza il documento.")
                     .font(.callout)
-                    .foregroundStyle(marca.corrisponde == false ? .red : .secondary)
+                    .foregroundStyle(marca.corrisponde == false ? Color.red : Color.secondary)
                 if marca.integra == false {
                     Text("La firma dell'ente sulla marca non è valida.").font(.callout).foregroundStyle(.red)
                 }
