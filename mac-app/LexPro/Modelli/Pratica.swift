@@ -57,7 +57,7 @@ enum DatiDiEsempio {
         pratiche.forEach { contesto.insert($0) }
         let scadenze: [(String, String, Int)] = [
             ("Memoria integrativa (art. 171-ter n. 1)", pratiche[0].nome, 2),
-            ("Deposito note CTU", pratiche[0].nome, 9),
+            ("Osservazioni alla bozza della CTU", pratiche[0].nome, 9),
             ("Udienza di prima comparizione", pratiche[1].nome, 5),
             ("Comparsa di risposta", pratiche[1].nome, 21),
             ("Impugnazione del licenziamento", pratiche[2].nome, 14),

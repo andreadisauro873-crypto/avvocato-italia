@@ -71,7 +71,7 @@ public enum StatoFirma: Int, Comparable, Sendable {
     public var spiegazione: String {
         switch self {
         case .valida: return "Il documento non è stato modificato, il certificato era valido e il certificatore è riconosciuto."
-        case .integra: return "Il documento non è stato modificato e il certificato era valido. Il certificatore non è tra quelli che questo Mac conosce: aggiungetelo in Impostazioni o controllate che sia nell'elenco dei prestatori qualificati."
+        case .integra: return "Il documento non è stato modificato e il certificato era valido. Il certificatore (prestatore di servizi fiduciari qualificato) non è tra quelli noti a questo Mac: scaricate l'elenco AgID in Impostazioni › Firme o controllate che sia nell'elenco di fiducia europeo."
         case .nonVerificabile: return "La firma è stata letta ma non è stato possibile controllarla del tutto."
         case .nonValida: return "Il documento è stato modificato dopo la firma, oppure il certificato non era valido."
         }
@@ -239,6 +239,9 @@ public enum VerificaFirme {
             var note: [String] = []
             let esito = esiti.indices.contains(indice) ? esiti[indice] : nil
             if let n = esito?.nota { note.append(n) }
+            if algoritmo == "SHA-1" {
+                note.append("Impronta SHA-1: dal 1° luglio 2011 le firme qualificate devono usare SHA-256 o superiore (deliberazione CNIPA n. 45/2009). Verificate la data di firma.")
+            }
             if data == nil, let dataPDF { data = dataPDF }
             return FirmaRilevata(id: indice, certificato: cert, dataDichiarata: data, marca: marca,
                                  algoritmoImpronta: algoritmo, integra: esito?.integra,

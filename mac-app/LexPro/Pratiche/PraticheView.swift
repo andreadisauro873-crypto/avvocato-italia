@@ -67,7 +67,7 @@ struct PraticheView: View {
 
     private var elenco: some View {
         VStack(spacing: 0) {
-            TextField("Cerca per nome, cliente, RG…", text: $filtro)
+            TextField("Cerca per nome, cliente, R.G.…", text: $filtro)
                 .textFieldStyle(.roundedBorder)
                 .padding(10)
             List(visibili, selection: $selezione) { p in
@@ -80,7 +80,7 @@ struct PraticheView: View {
                         .background(colore(p).gradient, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.nome).font(.headline).lineLimit(1)
-                        Text([p.ufficio, p.numeroRG.isEmpty ? "" : "RG \(p.numeroRG)"].filter { !$0.isEmpty }.joined(separator: " · "))
+                        Text([p.ufficio, p.numeroRG.isEmpty ? "" : "R.G. \(p.numeroRG)"].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer()

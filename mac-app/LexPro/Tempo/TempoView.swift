@@ -276,7 +276,7 @@ struct PreavvisoParcellaView: View {
                     }
                     Divider()
                     HStack {
-                        Text("Spese esenti (art. 15)")
+                        Text("Spese esenti (art. 15 d.P.R. 633/1972)")
                         Spacer()
                         TextField("0", value: $speseEsenti, format: .number).frame(width: 100).multilineTextAlignment(.trailing)
                     }
@@ -321,12 +321,12 @@ struct ProspettoParcella: View {
     static func righe(_ p: CompensiForensi.Parcella) -> [(String, Decimal)] {
         var r: [(String, Decimal)] = [
             ("Compenso", p.compenso),
-            ("Spese generali 15%", p.speseGenerali),
-            ("Cassa avvocati 4%", p.cassa),
+            ("Rimborso spese generali 15%", p.speseGenerali),
+            ("C.P.A. 4%", p.cassa),
             ("Imponibile", p.imponibile),
             ("IVA 22%", p.iva),
         ]
-        if p.speseEsenti > 0 { r.append(("Spese esenti art. 15", p.speseEsenti)) }
+        if p.speseEsenti > 0 { r.append(("Spese esenti art. 15 d.P.R. 633/1972", p.speseEsenti)) }
         r.append(("Totale documento", p.totale))
         if p.ritenuta > 0 {
             r.append(("Ritenuta d'acconto 20%", -p.ritenuta))

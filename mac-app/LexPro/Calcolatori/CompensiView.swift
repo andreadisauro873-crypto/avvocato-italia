@@ -59,11 +59,11 @@ struct CompensiView: View {
                     }
                 }
                 Section("Rispetto al valore medio") {
-                    Slider(value: $variazione, in: -70...100, step: 5) {
+                    Slider(value: $variazione, in: -70...80, step: 5) {
                         Text(variazione == 0 ? "Medio" : (variazione > 0 ? "+" : "") + "\(Int(variazione))%")
                             .monospacedDigit()
                     }
-                    Text("Riduzione fino al 50% (70% per la fase istruttoria), aumento fino all'80% e oltre nei casi dell'art. 4 d.m. 55/2014.")
+                    Text("Art. 4, comma 1, d.m. 55/2014: diminuzione fino al 50% (fino al 70% per la fase istruttoria), aumento di regola fino all'80%.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Parcella") {
@@ -86,14 +86,14 @@ struct CompensiView: View {
                 Button(copiato ? "Copiato" : "Copia il prospetto") {
                     var righe = ["Compensi — \(giudizio.nome), valore \(valore.euro)"]
                     for f in CompensiForensi.Fase.allCases where fasi.contains(f) {
-                        righe.append("Fase \(f.nome.lowercased()): \(importo(f).euro)")
+                        righe.append("\(f.nome): \(importo(f).euro)")
                     }
                     righe += ProspettoParcella.righe(parcella).map { "\($0.0): \($0.1.euro)" }
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(righe.joined(separator: "\n"), forType: .string)
                     copiato = true
                 }
-                Text("Valori medi delle tabelle del d.m. 55/2014 come aggiornate dal d.m. 147/2022. Spese generali 15%, cassa 4%, IVA 22%.")
+                Text("Valori medi delle tabelle del d.m. 55/2014 come aggiornate dal d.m. 147/2022. Rimborso forfettario spese generali 15% (art. 2 d.m. 55/2014), contributo integrativo C.P.A. 4%, IVA 22%.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
             }

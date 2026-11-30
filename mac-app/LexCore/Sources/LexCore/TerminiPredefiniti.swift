@@ -49,20 +49,33 @@ public struct TerminePredefinito: Hashable, Identifiable, Sendable {
             nota: "Nei procedimenti cautelari la sospensione feriale non si applica (art. 3, legge 742/1969)."),
         TerminePredefinito(
             id: "comparsa-risposta", nome: "Comparsa di costituzione e risposta", riferimento: "art. 166 c.p.c.",
-            evento: "Data dell'udienza di comparizione",
+            evento: "Data dell'udienza di prima comparizione",
             termine: Termine(durata: 70, direzione: .aRitroso),
-            nota: "Regola per i giudizi iniziati dal 1° marzo 2023 (riforma Cartabia)."),
+            nota: "Almeno 70 giorni prima dell'udienza, per i procedimenti instaurati dopo il 28 febbraio 2023 (d.lgs. 149/2022)."),
         TerminePredefinito(
-            id: "memoria-171ter-1", nome: "Prima memoria integrativa", riferimento: "art. 171-ter, n. 1, c.p.c.",
-            evento: "Data dell'udienza di comparizione",
+            id: "termine-comparire", nome: "Termine a comparire", riferimento: "art. 163-bis c.p.c.",
+            evento: "Data dell'udienza indicata nella citazione",
+            termine: Termine(durata: 120, direzione: .aRitroso),
+            nota: "La citazione va notificata almeno 120 giorni liberi prima dell'udienza (150 se il convenuto risiede all'estero): lasciate un margine di un giorno."),
+        TerminePredefinito(
+            id: "costituzione-attore", nome: "Costituzione dell'attore", riferimento: "art. 165 c.p.c.",
+            evento: "Data di notifica della citazione",
+            termine: Termine(durata: 10)),
+        TerminePredefinito(
+            id: "riassunzione", nome: "Riassunzione del processo interrotto", riferimento: "art. 305 c.p.c.",
+            evento: "Data di conoscenza legale dell'evento interruttivo",
+            termine: Termine(durata: 3, unita: .mesi)),
+        TerminePredefinito(
+            id: "memoria-171ter-1", nome: "Prima memoria integrativa", riferimento: "art. 171-ter, primo comma, n. 1, c.p.c.",
+            evento: "Data dell'udienza di prima comparizione",
             termine: Termine(durata: 40, direzione: .aRitroso)),
         TerminePredefinito(
-            id: "memoria-171ter-2", nome: "Seconda memoria integrativa", riferimento: "art. 171-ter, n. 2, c.p.c.",
-            evento: "Data dell'udienza di comparizione",
-            termine: Termine(durata: 25, direzione: .aRitroso)),
+            id: "memoria-171ter-2", nome: "Seconda memoria integrativa", riferimento: "art. 171-ter, primo comma, n. 2, c.p.c.",
+            evento: "Data dell'udienza di prima comparizione",
+            termine: Termine(durata: 20, direzione: .aRitroso)),
         TerminePredefinito(
-            id: "memoria-171ter-3", nome: "Terza memoria integrativa", riferimento: "art. 171-ter, n. 3, c.p.c.",
-            evento: "Data dell'udienza di comparizione",
+            id: "memoria-171ter-3", nome: "Terza memoria integrativa", riferimento: "art. 171-ter, primo comma, n. 3, c.p.c.",
+            evento: "Data dell'udienza di prima comparizione",
             termine: Termine(durata: 10, direzione: .aRitroso)),
     ]
 }

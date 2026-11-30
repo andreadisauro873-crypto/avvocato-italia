@@ -90,7 +90,7 @@ public enum ControlloDeposito {
         // La codifica nella busta aumenta il peso di circa un terzo.
         let stimato = totale * 4 / 3
         if stimato > limiteBusta {
-            r.append(.init(livello: .errore, testo: "Busta stimata di \(megabyte(stimato)): oltre il limite di 30 MB. Dividete il deposito in più buste."))
+            r.append(.init(livello: .errore, testo: "Busta stimata di \(megabyte(stimato)): oltre il limite di 30 MB. Dividete gli allegati con uno o più depositi complementari."))
         } else if stimato > limiteBusta * 8 / 10 {
             r.append(.init(livello: .attenzione, testo: "Busta stimata di \(megabyte(stimato)), vicina al limite di 30 MB."))
         } else {

@@ -62,10 +62,24 @@ final class CalcolatoriTests: XCTestCase {
     }
 
     func testAnnoSenzaTassoUsaLUltimo() {
-        let r = InteressiLegali.calcola(capitale: 1_000, dal: Giorno(2025, 12, 31), al: Giorno(2026, 12, 31))
-        XCTAssertEqual(r.anniSenzaTasso, [2026])
+        let r = InteressiLegali.calcola(capitale: 1_000, dal: Giorno(2026, 12, 31), al: Giorno(2027, 12, 31))
+        XCTAssertEqual(r.anniSenzaTasso, [2027])
         XCTAssertTrue(r.periodi[0].provvisorio)
-        XCTAssertEqual(r.interessi, 20)
+        XCTAssertEqual(r.interessi, 16)
+    }
+
+    func testTasso2026() {
+        let r = InteressiLegali.calcola(capitale: 1_000, dal: Giorno(2025, 12, 31), al: Giorno(2026, 12, 31))
+        XCTAssertTrue(r.anniSenzaTasso.isEmpty)
+        XCTAssertEqual(r.interessi, 16)
+    }
+
+    func testMemorieIntegrative() {
+        let giorni = Dictionary(uniqueKeysWithValues: TerminePredefinito.elenco.map { ($0.id, $0.termine.durata) })
+        XCTAssertEqual(giorni["memoria-171ter-1"], 40)
+        XCTAssertEqual(giorni["memoria-171ter-2"], 20)
+        XCTAssertEqual(giorni["memoria-171ter-3"], 10)
+        XCTAssertEqual(giorni["comparsa-risposta"], 70)
     }
 
     func testDateInvertite() {

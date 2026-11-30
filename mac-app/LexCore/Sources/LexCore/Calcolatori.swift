@@ -11,9 +11,9 @@ public enum ContributoUnificato {
         public var nome: String {
             switch self {
             case .primoGrado: return "Primo grado"
-            case .monitorio: return "Decreto ingiuntivo"
+            case .monitorio: return "Procedimento monitorio"
             case .appello: return "Appello"
-            case .cassazione: return "Cassazione"
+            case .cassazione: return "Giudizio di cassazione"
             }
         }
 
@@ -111,6 +111,7 @@ public enum InteressiLegali {
         Tasso(anno: 2023, percentuale: 5),
         Tasso(anno: 2024, percentuale: Decimal(string: "2.5")!),
         Tasso(anno: 2025, percentuale: 2),
+        Tasso(anno: 2026, percentuale: Decimal(string: "1.6")!),
     ]
 
     public struct Periodo: Hashable, Identifiable, Sendable {

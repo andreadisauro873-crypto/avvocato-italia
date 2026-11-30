@@ -98,7 +98,7 @@ struct ContributoUnificatoView: View {
                             .contentTransition(.numericText())
                             .animation(.snappy, value: risultato.contributo)
                             .textSelection(.enabled)
-                        Text("più \(ContributoUnificato.anticipazioneForfettaria.euro) di anticipazione forfettaria (marca da bollo, art. 30)")
+                        Text("più \(ContributoUnificato.anticipazioneForfettaria.euro) di anticipazione forfettaria (marca da bollo, art. 30 d.P.R. 115/2002)")
                             .foregroundStyle(.secondary)
                     }
                     .padding(20)

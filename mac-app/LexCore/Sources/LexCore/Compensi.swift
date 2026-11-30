@@ -8,7 +8,7 @@ public enum CompensiForensi {
         public var id: String { rawValue }
         public var nome: String {
             switch self {
-            case .tribunale: return "Tribunale (cognizione ordinaria e sommaria)"
+            case .tribunale: return "Tribunale (giudizi di cognizione)"
             case .appello: return "Corte d'appello"
             }
         }
@@ -19,10 +19,10 @@ public enum CompensiForensi {
         public var id: String { rawValue }
         public var nome: String {
             switch self {
-            case .studio: return "Studio della controversia"
-            case .introduttiva: return "Introduttiva"
-            case .istruttoria: return "Istruttoria e/o trattazione"
-            case .decisionale: return "Decisionale"
+            case .studio: return "Fase di studio della controversia"
+            case .introduttiva: return "Fase introduttiva del giudizio"
+            case .istruttoria: return "Fase istruttoria e/o di trattazione"
+            case .decisionale: return "Fase decisionale"
             }
         }
         /// Riduzione massima rispetto al valore medio (art. 4 d.m. 55/2014).
