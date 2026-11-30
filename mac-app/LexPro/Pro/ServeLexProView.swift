@@ -12,13 +12,19 @@ struct ServeLexProView: View {
         } description: {
             Text(descrizione)
         } actions: {
-            SettingsLink {
-                Text("Inserisci la chiave Lex Pro")
+            Button {
+                account.attivaDimostrazione()
+            } label: {
+                Label("Prova subito con dati di esempio", systemImage: "play.circle.fill")
             }
             .buttonStyle(.borderedProminent)
-            if let sito = URL(string: account.indirizzo) {
-                Link("Scopri Lex Pro", destination: sito)
+            .controlSize(.large)
+            SettingsLink {
+                Text("Ho una chiave Lex Pro")
             }
+            Text("Per provare potete anche scrivere la chiave DEMO in Impostazioni › Lex Pro.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
     }
 }

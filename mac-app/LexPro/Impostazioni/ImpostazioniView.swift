@@ -3,6 +3,7 @@ import LexCore
 
 enum Impostazioni {
     static let chiavePatrono = "patrono"
+    static let chiaveNome = "nomeAvvocato"
 
     static func calendario(patrono citta: String) -> CalendarioFestivo {
         CalendarioFestivo(patrono: Patrono.elenco.first { $0.citta == citta })
@@ -23,9 +24,14 @@ struct ImpostazioniView: View {
 
 struct ImpostazioniGenerali: View {
     @AppStorage(Impostazioni.chiavePatrono) private var patrono = ""
+    @AppStorage(Impostazioni.chiaveNome) private var nome = ""
+    @Environment(\.modelContext) private var contesto
+    @State private var esempiCaricati = false
 
     var body: some View {
         Form {
+            TextField("Come vi chiamiamo", text: $nome, prompt: Text("Es. Avv. Rossi"))
+            Divider()
             Picker("Santo patrono del foro", selection: $patrono) {
                 Text("Nessuno").tag("")
                 ForEach(Patrono.elenco) { p in
@@ -36,9 +42,16 @@ struct ImpostazioniGenerali: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Divider()
-            Text("Scadenze e atti restano solo su questo Mac.")
+            Text("Scadenze, pratiche e atti restano solo su questo Mac.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
+            HStack {
+                Button(esempiCaricati ? "Dati di esempio aggiunti" : "Aggiungi pratiche e scadenze di esempio") {
+                    DatiDiEsempio.carica(in: contesto)
+                    esempiCaricati = true
+                }
+                .disabled(esempiCaricati)
+            }
         }
         .padding(24)
     }
@@ -52,7 +65,13 @@ struct ImpostazioniLexPro: View {
     var body: some View {
         @Bindable var account = account
         Form {
-            if let chiave = account.chiave {
+            if account.dimostrativo {
+                LabeledContent("Stato", value: "Dimostrazione")
+                Text("Sentenze e Verifica funzionano con un piccolo archivio di esempio, senza internet. Quando avrete l'abbonamento, inserite qui la vostra chiave.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Button("Esci dalla dimostrazione") { account.esci() }
+            } else if let chiave = account.chiave {
                 LabeledContent("Stato", value: "Attivo")
                 LabeledContent("Chiave", value: String(chiave.prefix(12)) + "…")
                 Button("Rimuovi la chiave da questo Mac", role: .destructive) { account.esci() }
@@ -77,6 +96,10 @@ struct ImpostazioniLexPro: View {
                 Text("La chiave vi viene mostrata dopo l'acquisto sul sito di Lex Pro. Sul Mac resta nel Portachiavi.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                Button("Prova con la chiave DEMO") {
+                    account.attivaDimostrazione()
+                    esito = "Dimostrazione attiva: aprite Sentenze o Verifica di un atto."
+                }
             }
             if let esito { Text(esito).font(.callout).foregroundStyle(.green) }
             Divider()

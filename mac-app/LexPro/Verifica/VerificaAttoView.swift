@@ -18,11 +18,14 @@ struct VerificaAttoView: View {
     private var citazioni: [Citazione] { EstrattoreCitazioni.estrai(da: testo) }
 
     var body: some View {
-        HSplitView {
-            documento
-                .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
-            pannello
-                .frame(minWidth: 360, idealWidth: 420, maxWidth: 520, maxHeight: .infinity)
+        VStack(spacing: 0) {
+            BannerDimostrazione()
+            HSplitView {
+                documento
+                    .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                pannello
+                    .frame(minWidth: 360, idealWidth: 420, maxWidth: 520, maxHeight: .infinity)
+            }
         }
         .navigationTitle(nomeDocumento.map { "Verifica · \($0)" } ?? "Verifica di un atto")
         .toolbar {
@@ -63,7 +66,13 @@ struct VerificaAttoView: View {
                     Text("Trascinate qui un atto (Word, PDF, RTF) o incollatene il testo").font(.headline)
                     Text("Il documento resta sul Mac: a Lex Pro vanno solo gli estremi delle citazioni.")
                         .font(.callout).foregroundStyle(.secondary)
-                    Button("Scegli un file…") { scegliFile = true }
+                    HStack {
+                        Button("Scegli un file…") { scegliFile = true }
+                        Button("Prova con un atto di esempio") {
+                            testo = ServizioDimostrativo.attoDiEsempio
+                            nomeDocumento = "Atto di esempio"
+                        }
+                    }
                 }
                 .padding(40)
                 .allowsHitTesting(true)
@@ -109,6 +118,15 @@ struct VerificaAttoView: View {
                 ProgressView(value: Double(fatte), total: Double(max(elenco.count, 1))) {
                     Text("Controllo \(fatte) di \(elenco.count)…")
                 }
+            } else if let cliente = account.cliente, valutati.isEmpty, !elenco.isEmpty {
+                Button {
+                    Task { await verifica(cliente) }
+                } label: {
+                    Label("Verifica le \(elenco.count) citazioni", systemImage: "checkmark.seal")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
             } else if account.cliente == nil && !elenco.isEmpty {
                 Label("Con Lex Pro ogni citazione viene confrontata con le fonti ufficiali.", systemImage: "lock.shield")
                     .font(.callout)

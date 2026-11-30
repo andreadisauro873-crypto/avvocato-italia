@@ -7,6 +7,7 @@ struct ScadenzeView: View {
     @Environment(Navigazione.self) private var navigazione
     @Query(sort: \Scadenza.data) private var scadenze: [Scadenza]
     @State private var mostraCompletate = false
+    @AppStorage("vistaScadenze") private var vista = "elenco"
     @State private var inModifica: Scadenza?
     @State private var errore: String?
 
@@ -16,13 +17,19 @@ struct ScadenzeView: View {
 
     var body: some View {
         Group {
-            if visibili.isEmpty {
+            if vista == "calendario" {
+                CalendarioScadenzeView(scadenze: visibili) { inModifica = $0 }
+            } else if visibili.isEmpty {
                 ContentUnavailableView {
                     Label("Nessuna scadenza", systemImage: "checklist")
                 } description: {
                     Text("Calcolate un termine e salvatelo, oppure aggiungete una scadenza a mano.")
                 } actions: {
-                    Button("Nuova scadenza") { navigazione.mostraNuovaScadenza = true }
+                    Button("Nuova scadenza") {
+                        navigazione.praticaPerNuovaScadenza = ""
+                        navigazione.mostraNuovaScadenza = true
+                    }
+                    Button("Carica dati di esempio") { DatiDiEsempio.carica(in: contesto) }
                 }
             } else {
                 List {
@@ -46,8 +53,15 @@ struct ScadenzeView: View {
         .navigationTitle("Scadenze")
         .toolbar {
             ToolbarItemGroup {
+                Picker("Vista", selection: $vista) {
+                    Label("Elenco", systemImage: "list.bullet").tag("elenco")
+                    Label("Calendario", systemImage: "calendar").tag("calendario")
+                }
+                .pickerStyle(.segmented)
+                .help("Elenco o calendario")
                 Toggle("Mostra completate", isOn: $mostraCompletate)
                 Button {
+                    navigazione.praticaPerNuovaScadenza = ""
                     navigazione.mostraNuovaScadenza = true
                 } label: {
                     Label("Nuova scadenza", systemImage: "plus")
@@ -127,7 +141,10 @@ struct RigaScadenza: View {
 struct ModificaScadenzaView: View {
     @Environment(\.modelContext) private var contesto
     @Environment(\.dismiss) private var chiudi
+    @Query(filter: #Predicate<Pratica> { !$0.archiviata }, sort: \Pratica.nome) private var pratiche: [Pratica]
     let scadenza: Scadenza?
+    var praticaIniziale = ""
+    var dataIniziale: Date? = nil
 
     @State private var titolo = ""
     @State private var pratica = ""
@@ -138,7 +155,21 @@ struct ModificaScadenzaView: View {
         VStack(alignment: .leading, spacing: 0) {
             Form {
                 TextField("Titolo", text: $titolo, prompt: Text("Es. Memoria integrativa"))
-                TextField("Pratica", text: $pratica, prompt: Text("Es. Rossi c. Bianchi"))
+                HStack {
+                    TextField("Pratica", text: $pratica, prompt: Text("Es. Rossi c. Bianchi"))
+                    if !pratiche.isEmpty {
+                        Menu {
+                            ForEach(pratiche) { p in
+                                Button(p.nome) { pratica = p.nome }
+                            }
+                        } label: {
+                            Image(systemName: "folder")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                        .help("Scegli una pratica")
+                    }
+                }
                 DatePicker("Ultimo giorno utile", selection: $data, displayedComponents: .date)
                 TextField("Note", text: $note, axis: .vertical)
                     .lineLimit(3...8)
@@ -156,7 +187,11 @@ struct ModificaScadenzaView: View {
         }
         .frame(width: 480)
         .onAppear {
-            guard let s = scadenza else { return }
+            guard let s = scadenza else {
+                pratica = praticaIniziale
+                if let dataIniziale { data = dataIniziale }
+                return
+            }
             titolo = s.titolo; pratica = s.pratica; data = s.data; note = s.note
         }
     }

@@ -3,6 +3,7 @@ import LexCore
 
 struct RicercaSentenzeView: View {
     @Environment(AccountLexPro.self) private var account
+    @Environment(Navigazione.self) private var navigazione
     @Environment(\.openURL) private var apriURL
 
     @State private var ricerca = ""
@@ -12,6 +13,10 @@ struct RicercaSentenzeView: View {
     @State private var cercando = false
     @State private var errore: String?
     @State private var cercato = false
+    @State private var nota: String?
+
+    private static let suggerimenti = ["danno non patrimoniale", "responsabilità medica", "onere della prova",
+                                       "interesse legittimo", "danni punitivi", "danno biologico"]
 
     var body: some View {
         Group {
@@ -23,10 +28,13 @@ struct RicercaSentenzeView: View {
             }
         }
         .navigationTitle("Sentenze")
+        .onAppear(perform: cercaRichiesta)
+        .onChange(of: navigazione.sentenzaDaCercare) { cercaRichiesta() }
     }
 
     private func contenuto(_ cliente: ClienteLexPro) -> some View {
         VStack(spacing: 0) {
+            BannerDimostrazione()
             HStack(spacing: 10) {
                 TextField("Es. danno non patrimoniale perdita rapporto parentale", text: $ricerca)
                     .textFieldStyle(.roundedBorder)
@@ -50,12 +58,25 @@ struct RicercaSentenzeView: View {
                 ContentUnavailableView("Ricerca non riuscita", systemImage: "exclamationmark.triangle",
                                        description: Text(errore))
             } else if risultati.isEmpty {
-                ContentUnavailableView(cercato ? "Nessun risultato" : "Cercate una pronuncia",
-                                       systemImage: "text.magnifyingglass",
-                                       description: Text(cercato
-                                           ? "Provate con parole diverse o più generiche."
-                                           : "Lex Pro cerca solo nelle fonti ufficiali e vi porta al testo integrale."))
+                ContentUnavailableView {
+                    Label(cercato ? "Nessun risultato" : "Cercate una pronuncia", systemImage: "text.magnifyingglass")
+                } description: {
+                    Text(cercato
+                         ? "Provate con parole diverse o più generiche."
+                         : "Lex Pro cerca solo nelle fonti ufficiali e vi porta al testo integrale.")
+                } actions: {
+                    suggerimentiView(cliente)
+                }
             } else {
+                if let nota {
+                    Text(nota)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                    Divider()
+                }
                 HSplitView {
                     List(risultati, selection: $selezione) { p in
                         VStack(alignment: .leading, spacing: 4) {
@@ -74,6 +95,27 @@ struct RicercaSentenzeView: View {
                 }
             }
         }
+    }
+
+    private func suggerimentiView(_ cliente: ClienteLexPro) -> some View {
+        VStack(spacing: 8) {
+            Text("Provate con:").font(.callout).foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ForEach(Self.suggerimenti.prefix(3), id: \.self) { s in chip(s, cliente) }
+            }
+            HStack(spacing: 6) {
+                ForEach(Self.suggerimenti.suffix(3), id: \.self) { s in chip(s, cliente) }
+            }
+        }
+    }
+
+    private func chip(_ testo: String, _ cliente: ClienteLexPro) -> some View {
+        Button(testo) {
+            ricerca = testo
+            Task { await cerca(cliente) }
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
     }
 
     @ViewBuilder
@@ -99,6 +141,13 @@ struct RicercaSentenzeView: View {
         }
     }
 
+    private func cercaRichiesta() {
+        guard let q = navigazione.sentenzaDaCercare else { return }
+        navigazione.sentenzaDaCercare = nil
+        ricerca = q
+        if let cliente = account.cliente { Task { await cerca(cliente) } }
+    }
+
     private func cerca(_ cliente: ClienteLexPro) async {
         let testo = ricerca.trimmingCharacters(in: .whitespaces)
         guard !testo.isEmpty else { return }
@@ -108,6 +157,7 @@ struct RicercaSentenzeView: View {
         do {
             let r = try await cliente.cercaArchivio(testo, fonte: fonte.isEmpty ? nil : fonte, limite: 30)
             risultati = r.risultati
+            nota = r.nota
             selezione = r.risultati.first?.id
         } catch {
             risultati = []

@@ -23,7 +23,11 @@ final class AccountLexPro {
 
     var attivo: Bool { chiave != nil }
 
+    /// Attivo con la chiave DEMO: Sentenze e Verifica usano dati di esempio dentro l'app.
+    var dimostrativo: Bool { chiave?.uppercased() == ServizioDimostrativo.chiave }
+
     var cliente: ClienteLexPro? {
+        if dimostrativo { return .dimostrativo() }
         guard let chiave, let url = URL(string: indirizzo.trimmingCharacters(in: .whitespaces)) else { return nil }
         return ClienteLexPro(indirizzo: url, chiave: chiave)
     }
@@ -31,6 +35,10 @@ final class AccountLexPro {
     /// Controlla la chiave con il servizio e, se valida, la conserva nel Portachiavi.
     func attiva(_ nuova: String) async -> Bool {
         let pulita = nuova.trimmingCharacters(in: .whitespacesAndNewlines)
+        if pulita.uppercased() == ServizioDimostrativo.chiave {
+            attivaDimostrazione()
+            return true
+        }
         guard !pulita.isEmpty, let url = URL(string: indirizzo) else {
             ultimoErrore = "Inserite la chiave ricevuta dopo l'acquisto."
             return false
@@ -47,6 +55,13 @@ final class AccountLexPro {
             ultimoErrore = error.localizedDescription
             return false
         }
+    }
+
+    /// Prova senza abbonamento: nessuna rete, dati di esempio.
+    func attivaDimostrazione() {
+        Portachiavi.salva(ServizioDimostrativo.chiave)
+        chiave = ServizioDimostrativo.chiave
+        ultimoErrore = nil
     }
 
     func esci() {
