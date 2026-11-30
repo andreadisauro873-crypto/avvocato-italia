@@ -429,6 +429,9 @@ public enum VerificaFirme {
     }
 
     /// Controlla le firme di una busta CMS con il framework Security del Mac.
+    /// Ultimo problema tecnico incontrato (per la diagnosi).
+    nonisolated(unsafe) static var diagnosi: [String] = []
+
     static func controllaCMS(_ der: Data, staccato: Data?, certificati: [CertificatoFirma], certificatori: [Data]) -> [EsitoCMS] {
         #if canImport(Security) && os(macOS)
         var decoder: CMSDecoder?
@@ -437,9 +440,10 @@ public enum VerificaFirme {
             guard let base = buffer.baseAddress else { return errSecParam }
             return CMSDecoderUpdateMessage(decoder, base, der.count)
         }
-        guard stato == errSecSuccess else { return [] }
+        guard stato == errSecSuccess else { diagnosi.append("update \(stato)"); return [] }
         if let staccato { CMSDecoderSetDetachedContent(decoder, staccato as CFData) }
-        guard CMSDecoderFinalizeMessage(decoder) == errSecSuccess else { return [] }
+        let fine = CMSDecoderFinalizeMessage(decoder)
+        guard fine == errSecSuccess else { diagnosi.append("finalize \(fine)"); return [] }
         var numero = 0
         CMSDecoderGetNumSigners(decoder, &numero)
         let ancore = certificatori.compactMap { SecCertificateCreateWithData(nil, $0 as CFData) }
@@ -449,7 +453,8 @@ public enum VerificaFirme {
             var esito = CMSSignerStatus.unsigned
             var fiducia: SecTrust?
             var codice: OSStatus = 0
-            CMSDecoderCopySignerStatus(decoder, i, politica, false, &esito, &fiducia, &codice)
+            let st = CMSDecoderCopySignerStatus(decoder, i, politica, false, &esito, &fiducia, &codice)
+            diagnosi.append("signer \(i): \(st) stato \(esito.rawValue) codice \(codice)")
             let integra: Bool?
             var nota: String?
             switch esito {
@@ -474,7 +479,9 @@ public enum VerificaFirme {
                         SecTrustSetAnchorCertificatesOnly(trust, false)
                     }
                     SecTrustSetNetworkFetchAllowed(trust, false)
-                    riconosciuto = SecTrustEvaluateWithError(trust, nil)
+                    var problema: CFError?
+                    riconosciuto = SecTrustEvaluateWithError(trust, &problema)
+                    if let problema { diagnosi.append("trust: \(problema.localizedDescription)") }
                 }
             }
             return EsitoCMS(integra: integra, riconosciuto: riconosciuto, nota: nota)

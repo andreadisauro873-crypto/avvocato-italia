@@ -37,8 +37,12 @@ struct LexProApp: App {
             }
             CommandMenu("Vai") {
                 ForEach(Sezione.allCases) { sezione in
-                    Button(sezione.titolo) { navigazione.sezione = sezione }
-                        .keyboardShortcut(sezione.scorciatoia, modifiers: .command)
+                    if let tasto = sezione.scorciatoia {
+                        Button(sezione.titolo) { navigazione.sezione = sezione }
+                            .keyboardShortcut(tasto, modifiers: .command)
+                    } else {
+                        Button(sezione.titolo) { navigazione.sezione = sezione }
+                    }
                 }
             }
         }
@@ -58,7 +62,11 @@ struct LexProApp: App {
 }
 
 enum Sezione: String, CaseIterable, Identifiable, Hashable {
-    case oggi, sentenze, verifica, norme, pratiche, scadenze, termini, calcolatori
+    case oggi
+    case sentenze, verifica, norme
+    case pratiche, scadenze, tempo
+    case firme, deposito, modelli
+    case termini, calcolatori, strumenti
     var id: String { rawValue }
 
     /// Sezioni che richiedono l'abbonamento Lex Pro.
@@ -72,8 +80,13 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
         case .norme: return "Norme"
         case .pratiche: return "Pratiche"
         case .scadenze: return "Scadenze"
+        case .tempo: return "Tempo e parcelle"
+        case .firme: return "Firme digitali"
+        case .deposito: return "Controllo deposito"
+        case .modelli: return "Modelli di atti"
         case .termini: return "Calcolo termini"
         case .calcolatori: return "Calcolatori"
+        case .strumenti: return "Strumenti"
         }
     }
 
@@ -85,8 +98,13 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
         case .norme: return "book.closed"
         case .pratiche: return "folder"
         case .scadenze: return "checklist"
+        case .tempo: return "stopwatch"
+        case .firme: return "signature"
+        case .deposito: return "tray.and.arrow.up"
+        case .modelli: return "doc.text"
         case .termini: return "calendar.badge.clock"
         case .calcolatori: return "eurosign.circle"
+        case .strumenti: return "wrench.and.screwdriver"
         }
     }
 
@@ -96,28 +114,45 @@ enum Sezione: String, CaseIterable, Identifiable, Hashable {
         case .sentenze: return "Cerca tra le pronunce ufficiali"
         case .verifica: return "Controlla le citazioni di un atto"
         case .norme: return "Apri articoli e leggi su Normattiva"
-        case .pratiche: return "Clienti, controparti e fascicoli"
-        case .scadenze: return "Lo scadenzario dello studio"
+        case .pratiche: return "Clienti, controparti, documenti e fascicoli"
+        case .scadenze: return "Lo scadenzario dello studio, a elenco o calendario"
+        case .tempo: return "Cronometro, attività e preavvisi di parcella"
+        case .firme: return "Verifica p7m, PDF firmati, XML e marche temporali"
+        case .deposito: return "Controlla la busta prima del deposito telematico"
+        case .modelli: return "Procura, relata PEC, attestazione, diffida…"
         case .termini: return "Termini processuali con sospensione feriale"
-        case .calcolatori: return "Contributo unificato e interessi legali"
+        case .calcolatori: return "Contributo unificato, interessi, compensi"
+        case .strumenti: return "Conflitto di interessi, codice fiscale, IBAN"
         }
     }
 
-    var scorciatoia: KeyEquivalent {
+    var scorciatoia: KeyEquivalent? {
         switch self {
         case .oggi: return "1"
         case .sentenze: return "2"
         case .verifica: return "3"
-        case .norme: return "4"
-        case .pratiche: return "5"
-        case .scadenze: return "6"
-        case .termini: return "7"
-        case .calcolatori: return "8"
+        case .pratiche: return "4"
+        case .scadenze: return "5"
+        case .tempo: return "6"
+        case .firme: return "7"
+        case .deposito: return "8"
+        case .calcolatori: return "9"
+        default: return nil
         }
     }
 
-    static let ricerca: [Sezione] = [.sentenze, .verifica, .norme]
-    static let studio: [Sezione] = [.pratiche, .scadenze, .termini, .calcolatori]
+    struct Gruppo: Identifiable {
+        let titolo: String
+        let sezioni: [Sezione]
+        var id: String { titolo }
+    }
+
+    static let gruppi: [Gruppo] = [
+        Gruppo(titolo: "Ricerca", sezioni: [.sentenze, .verifica, .norme]),
+        Gruppo(titolo: "Studio", sezioni: [.pratiche, .scadenze, .tempo]),
+        Gruppo(titolo: "Documenti", sezioni: [.firme, .deposito, .modelli]),
+        Gruppo(titolo: "Strumenti", sezioni: [.termini, .calcolatori, .strumenti]),
+    ]
 }
 
 @Observable

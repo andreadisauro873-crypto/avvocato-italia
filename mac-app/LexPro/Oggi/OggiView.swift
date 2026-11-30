@@ -224,7 +224,9 @@ struct OggiView: View {
                             Text(s.descrizione).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                         Spacer(minLength: 0)
-                        Text("⌘\(String(s.scorciatoia.character))").font(.caption).foregroundStyle(.tertiary)
+                        if let tasto = s.scorciatoia {
+                            Text("⌘\(String(tasto.character))").font(.caption).foregroundStyle(.tertiary)
+                        }
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)

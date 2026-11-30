@@ -12,11 +12,10 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $navigazione.sezione) {
                 riga(.oggi)
-                Section("Ricerca") {
-                    ForEach(Sezione.ricerca) { riga($0) }
-                }
-                Section("Studio") {
-                    ForEach(Sezione.studio) { riga($0) }
+                ForEach(Sezione.gruppi) { gruppo in
+                    Section(gruppo.titolo) {
+                        ForEach(gruppo.sezioni) { riga($0) }
+                    }
                 }
             }
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
@@ -47,6 +46,11 @@ struct ContentView: View {
             case .scadenze: ScadenzeView()
             case .termini: CalcoloTerminiView()
             case .calcolatori: CalcolatoriView()
+            case .tempo: TempoView()
+            case .firme: FirmeView()
+            case .deposito: DepositoView()
+            case .modelli: ModelliView()
+            case .strumenti: StrumentiView()
             }
         }
         .sheet(isPresented: $navigazione.mostraNuovaScadenza) {
