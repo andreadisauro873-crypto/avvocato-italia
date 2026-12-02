@@ -37,36 +37,54 @@ struct ImpostazioniAssistente: View {
     @AppStorage("assistente.profondita") private var profondita = ClaudeAPI.Profondita.medium.rawValue
     @State private var chiave = Portachiavi.leggi(Portachiavi.assistente) ?? ""
     @State private var nuova = ""
-    @State private var verificando = false
+    @State private var lavorando = false
     @State private var esito: (Bool, String)?
 
     var body: some View {
         Form {
             if chiave.isEmpty {
-                SecureField("Chiave API di Claude", text: $nuova, prompt: Text("sk-ant-…"))
-                HStack {
-                    Button("Salva e verifica") { Task { await salva() } }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(nuova.trimmingCharacters(in: .whitespaces).isEmpty || verificando)
-                    if verificando { ProgressView().controlSize(.small) }
-                    Spacer()
-                    Link("Crea una chiave su console.anthropic.com", destination: URL(string: "https://console.anthropic.com/settings/keys")!)
+                Text("Collegate l'assistente al vostro account Claude in tre passi:")
+                    .font(.headline)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("1. Aprite la pagina delle chiavi ed entrate con il vostro account Claude.")
+                    Text("2. Premete «Create Key», date un nome (es. Lex Pro) e copiate la chiave.")
+                    Text("3. Incollatela qui sotto e premete «Collega e prova».")
                 }
-                Text("Senza chiave l'assistente funziona in modalità prova, con risposte di esempio.")
-                    .font(.callout).foregroundStyle(.secondary)
+                .font(.callout)
+                Link("Apri platform.claude.com › API keys", destination: URL(string: "https://platform.claude.com/settings/keys")!)
+                SecureField("Chiave API", text: $nuova, prompt: Text("sk-ant-…"))
+                HStack {
+                    Button("Collega e prova") { Task { await salva() } }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(nuova.trimmingCharacters(in: .whitespaces).isEmpty || lavorando)
+                    if lavorando { ProgressView().controlSize(.small) }
+                }
+                Text("L'abbonamento claude.ai non si usa direttamente per l'API: i consumi si pagano sull'account sviluppatori. I piani Max e Team includono crediti API mensili, da attivare su claude.ai › Impostazioni › Fatturazione. Senza chiave l'assistente risponde con esempi.")
+                    .font(.caption).foregroundStyle(.secondary)
             } else {
                 LabeledContent("Chiave", value: String(chiave.prefix(10)) + "…" + String(chiave.suffix(4)))
-                Button("Rimuovi la chiave da questo Mac", role: .destructive) {
-                    Portachiavi.cancella(Portachiavi.assistente)
-                    chiave = ""
-                    esito = nil
-                    NotificationCenter.default.post(name: .chiaveAssistenteCambiata, object: nil)
+                LabeledContent("Modello in uso", value: ClaudeAPI.nomeModello(ClaudeAPI.modelloInUso))
+                HStack {
+                    Button("Prova il collegamento") { Task { await prova(chiave) } }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(lavorando)
+                    if lavorando { ProgressView().controlSize(.small) }
+                    Spacer()
+                    Button("Rimuovi la chiave", role: .destructive) {
+                        Portachiavi.cancella(Portachiavi.assistente)
+                        chiave = ""
+                        esito = nil
+                        NotificationCenter.default.post(name: .chiaveAssistenteCambiata, object: nil)
+                    }
                 }
+                Link("Credito e consumi su platform.claude.com", destination: URL(string: "https://platform.claude.com/settings/billing")!)
+                    .font(.callout)
             }
             if let esito {
                 Label(esito.1, systemImage: esito.0 ? "checkmark.circle.fill" : "xmark.octagon.fill")
                     .foregroundStyle(esito.0 ? Color.green : Color.red)
                     .font(.callout)
+                    .textSelection(.enabled)
             }
             Divider()
             Picker("Profondità delle risposte", selection: $profondita) {
@@ -77,10 +95,9 @@ struct ImpostazioniAssistente: View {
                 .font(.caption).foregroundStyle(.secondary)
             Divider()
             VStack(alignment: .leading, spacing: 6) {
-                Label("Modello: Claude Opus 5.5 di Anthropic", systemImage: "sparkles")
+                Label("Claude Opus 5.5 di Anthropic; se l'account non lo ha, Lex passa da sé a Opus 5 o Sonnet 5.5.", systemImage: "sparkles")
                 Label("La chiave resta nel Portachiavi del Mac.", systemImage: "key")
                 Label("Domande e documenti partono solo quando premete Invia, direttamente verso Anthropic: non passano dal servizio Lex Pro.", systemImage: "lock.shield")
-                Label("Se Claude declina una richiesta, Anthropic la ripete in automatico con un modello di riserva.", systemImage: "arrow.triangle.2.circlepath")
                 Label("Il costo dipende dall'uso e viene addebitato sul vostro account Anthropic.", systemImage: "eurosign.circle")
             }
             .font(.callout)
@@ -91,28 +108,31 @@ struct ImpostazioniAssistente: View {
 
     private func salva() async {
         let pulita = nuova.trimmingCharacters(in: .whitespacesAndNewlines)
-        verificando = true
-        defer { verificando = false }
-        var r = URLRequest(url: URL(string: "https://api.anthropic.com/v1/models/\(ClaudeAPI.modello)")!)
-        r.setValue(pulita, forHTTPHeaderField: "x-api-key")
-        r.setValue(ClaudeAPI.versione, forHTTPHeaderField: "anthropic-version")
+        lavorando = true
         do {
-            let (dati, risposta) = try await URLSession.shared.data(for: r)
-            let stato = (risposta as? HTTPURLResponse)?.statusCode ?? 0
-            switch stato {
-            case 200:
-                Portachiavi.salva(pulita, account: Portachiavi.assistente)
-                chiave = pulita
-                nuova = ""
-                esito = (true, "Chiave valida: l'assistente è collegato a Claude.")
-                NotificationCenter.default.post(name: .chiaveAssistenteCambiata, object: nil)
-            case 401, 403:
-                esito = (false, "Chiave non valida o senza permessi.")
-            default:
-                esito = (false, "Verifica non riuscita (\(stato)): \(ClaudeAPI.messaggioErrore(String(decoding: dati, as: UTF8.self)))")
-            }
+            try await ClaudeAPI.verificaChiave(pulita)
+            Portachiavi.salva(pulita, account: Portachiavi.assistente)
+            chiave = pulita
+            nuova = ""
+            NotificationCenter.default.post(name: .chiaveAssistenteCambiata, object: nil)
+            lavorando = false
+            await prova(pulita)
         } catch {
-            esito = (false, "Nessuna connessione: \(error.localizedDescription)")
+            lavorando = false
+            esito = (false, error.localizedDescription)
+        }
+    }
+
+    /// Una vera domanda a Claude: controlla chiave, credito e modello insieme.
+    private func prova(_ chiave: String) async {
+        lavorando = true
+        defer { lavorando = false }
+        esito = nil
+        do {
+            let modello = try await ClaudeAPI.provaCollegamento(chiave: chiave)
+            esito = (true, "Funziona: \(ClaudeAPI.nomeModello(modello)) ha risposto. L'assistente è operativo in tutte le sezioni.")
+        } catch {
+            esito = (false, error.localizedDescription)
         }
     }
 }

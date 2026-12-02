@@ -4,6 +4,7 @@ import LexCore
 
 struct CalcoloTerminiView: View {
     @Environment(\.modelContext) private var contesto
+    @Environment(Navigazione.self) private var navigazione
     @AppStorage(Impostazioni.chiavePatrono) private var patrono = ""
 
     @State private var idPredefinito = TerminePredefinito.elenco[0].id
@@ -82,6 +83,14 @@ struct CalcoloTerminiView: View {
                             Text(messaggio).font(.callout).foregroundStyle(.secondary)
                         }
                     }
+                    Button {
+                        let r = risultato
+                        let testo = (r.passaggi + r.avvertenze.map { "Avvertenza: " + $0 }).joined(separator: "\n")
+                        navigazione.chiediAssistente(
+                            testo: testo, nome: "Calcolo del termine",
+                            domanda: "Controlla il calcolo del termine allegato: la norma applicabile, se nel mio caso vale davvero la sospensione feriale, eventuali regole speciali del rito e se la scadenza è corretta.",
+                            pratica: pratica, subito: true)
+                    } label: { Label("Fai controllare all'assistente", systemImage: "sparkles") }
                 }
             }
             .formStyle(.grouped)

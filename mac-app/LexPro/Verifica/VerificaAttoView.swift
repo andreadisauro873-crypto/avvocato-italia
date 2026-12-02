@@ -4,6 +4,7 @@ import LexCore
 
 struct VerificaAttoView: View {
     @Environment(AccountLexPro.self) private var account
+    @Environment(Navigazione.self) private var navigazione
     @Environment(\.openURL) private var apriURL
 
     @State private var testo = ""
@@ -102,8 +103,17 @@ struct VerificaAttoView: View {
         let elenco = citazioni
         let valutati = elenco.compactMap { esiti[$0.id] }
         return VStack(alignment: .leading, spacing: 14) {
-            Text(elenco.isEmpty ? "Nessuna citazione" : "\(elenco.count) citazioni trovate")
-                .font(.title3.weight(.bold))
+            HStack {
+                Text(elenco.isEmpty ? "Nessuna citazione" : "\(elenco.count) citazioni trovate")
+                    .font(.title3.weight(.bold))
+                Spacer()
+                Button {
+                    navigazione.chiediAssistente(
+                        testo: testo, nome: nomeDocumento ?? "Atto",
+                        domanda: "Rileggi l'atto allegato come farebbe un collega esperto: controlla che norme e precedenti citati siano pertinenti e aggiornati, segnala citazioni dubbie, errori di diritto, eccezioni non sollevate e passaggi poco chiari, e proponi le correzioni.")
+                } label: { Label("Rileggi con l'assistente", systemImage: "sparkles") }
+                .disabled(testo.isEmpty)
+            }
 
             if !valutati.isEmpty {
                 HStack(spacing: 8) {

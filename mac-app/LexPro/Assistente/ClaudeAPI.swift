@@ -1,15 +1,29 @@
 import Foundation
+import LexCore
 
 /// Collegamento diretto all'API di Claude (Anthropic) con la chiave personale dell'avvocato.
 ///
 /// Swift non ha una libreria ufficiale: la richiesta segue la forma HTTP documentata
-/// (POST /v1/messages, risposta in streaming SSE).
+/// (POST /v1/messages, risposta in streaming SSE). La forma dei dati è in `ProtocolloClaude`
+/// (LexCore), provata senza rete.
 enum ClaudeAPI {
-    static let indirizzo = URL(string: "https://api.anthropic.com/v1/messages")!
-    static let modello = "claude-opus-5-5"
-    static let versione = "2026-10-21"
-    /// Se il modello principale declina una richiesta, l'API la ripete da sé con il modello di riserva consigliato.
-    static let betaRiserva = "server-side-fallback-2026-07-01"
+    static var modello: String { modelloInUso }
+    static var versione: String { ProtocolloClaude.versione }
+
+    /// Ultimo modello che ha risposto con questa chiave; si riparte da lì.
+    static var modelloInUso: String {
+        get { UserDefaults.standard.string(forKey: "assistente.modello") ?? ProtocolloClaude.modelli[0] }
+        set { UserDefaults.standard.set(newValue, forKey: "assistente.modello") }
+    }
+
+    static func nomeModello(_ id: String) -> String {
+        switch id {
+        case "claude-opus-5-5": return "Claude Opus 5.5"
+        case "claude-opus-5": return "Claude Opus 5"
+        case "claude-sonnet-5-5": return "Claude Sonnet 5.5"
+        default: return id
+        }
+    }
 
     enum Profondita: String, CaseIterable, Identifiable {
         case low, medium, high
@@ -40,31 +54,28 @@ enum ClaudeAPI {
         let ruolo: Ruolo
         var testo: String
         var allegati: [Allegato] = []
+
+        var perAPI: ProtocolloClaude.Messaggio {
+            .init(ruolo: ruolo == .user ? .user : .assistant, testo: testo,
+                  allegati: allegati.map { .init(nome: $0.nome, pdf: $0.pdf, testo: $0.testo) })
+        }
     }
 
     enum Errore: LocalizedError {
         case senzaChiave
-        case http(Int, String)
+        case api(ProtocolloClaude.ErroreAPI)
+        case rete(String)
         case rifiuto
         var errorDescription: String? {
             switch self {
-            case .senzaChiave:
-                return "Manca la chiave API: inseritela in Impostazioni › Assistente."
-            case .http(401, _):
-                return "La chiave API non è valida. Controllatela in Impostazioni › Assistente."
-            case .http(429, _):
-                return "Troppe richieste in poco tempo, o credito esaurito sull'account Anthropic. Riprovate tra poco."
-            case .http(529, _), .http(503, _):
-                return "Il servizio di Claude è momentaneamente sovraccarico. Riprovate tra qualche istante."
-            case .http(let codice, let messaggio):
-                return "Errore dal servizio (\(codice)): \(messaggio)"
-            case .rifiuto:
-                return "L'assistente non può rispondere a questa richiesta."
+            case .senzaChiave: return "Manca la chiave API: inseritela in Impostazioni › Assistente."
+            case .api(let e): return e.spiegazione
+            case .rete(let m): return "Nessuna connessione con Claude: \(m)"
+            case .rifiuto: return "L'assistente non può rispondere a questa richiesta."
             }
         }
     }
 
-    /// Esito finale di una risposta in streaming.
     enum Fine: Equatable {
         case completa
         case troncata
@@ -76,54 +87,66 @@ enum ClaudeAPI {
         case fine(Fine)
     }
 
-    // MARK: Richiesta
+    // MARK: Invio
 
-    static func corpo(sistema: String, messaggi: [Messaggio], profondita: Profondita) -> [String: Any] {
-        let contenuti: [[String: Any]] = messaggi.map { m in
-            var blocchi: [[String: Any]] = []
-            for a in m.allegati {
-                if let pdf = a.pdf {
-                    blocchi.append([
-                        "type": "document",
-                        "title": a.nome,
-                        "source": ["type": "base64", "media_type": "application/pdf", "data": pdf.base64EncodedString()],
-                    ])
-                } else if let testo = a.testo {
-                    blocchi.append([
-                        "type": "document",
-                        "title": a.nome,
-                        "source": ["type": "text", "media_type": "text/plain", "data": testo],
-                    ])
-                }
-            }
-            blocchi.append(["type": "text", "text": m.testo.isEmpty ? "(nessun testo)" : m.testo])
-            return ["role": m.ruolo.rawValue, "content": blocchi]
-        }
-        // Il modello pensa sempre in modo adattivo: niente "thinking" né "temperature" nella richiesta.
-        return [
-            "model": modello,
-            "max_tokens": 16000,
-            "stream": true,
-            "system": sistema,
-            "messages": contenuti,
-            "output_config": ["effort": profondita.rawValue],
-            "fallbacks": "default",
-        ]
-    }
-
-    static func richiesta(chiave: String, corpo: [String: Any]) throws -> URLRequest {
-        var r = URLRequest(url: indirizzo)
+    private static func richiesta(chiave: String, corpo: [String: Any], riserva: Bool, url: URL = ProtocolloClaude.indirizzo) throws -> URLRequest {
+        var r = URLRequest(url: url)
         r.httpMethod = "POST"
         r.timeoutInterval = 600
-        r.setValue("application/json", forHTTPHeaderField: "content-type")
-        r.setValue(chiave, forHTTPHeaderField: "x-api-key")
-        r.setValue(versione, forHTTPHeaderField: "anthropic-version")
-        r.setValue(betaRiserva, forHTTPHeaderField: "anthropic-beta")
+        for (k, v) in ProtocolloClaude.intestazioni(chiave: chiave, riserva: riserva) { r.setValue(v, forHTTPHeaderField: k) }
         r.httpBody = try JSONSerialization.data(withJSONObject: corpo)
         return r
     }
 
-    // MARK: Streaming
+    private static func leggiErrore(_ byte: URLSession.AsyncBytes, stato: Int) async -> ProtocolloClaude.ErroreAPI {
+        var dati = Data()
+        do { for try await b in byte { dati.append(b) } } catch {}
+        return ProtocolloClaude.ErroreAPI(stato: stato, corpo: dati)
+    }
+
+    /// Apre lo stream provando, se serve, il modello successivo, senza il ripiego lato server
+    /// e ripetendo dopo un sovraccarico momentaneo.
+    private static func apri(chiave: String, sistema: String, messaggi: [ProtocolloClaude.Messaggio],
+                             profondita: Profondita) async throws -> URLSession.AsyncBytes {
+        var modelli = ProtocolloClaude.modelli
+        if let i = modelli.firstIndex(of: modelloInUso) { modelli = Array(modelli[i...]) + Array(modelli[..<i]) }
+        var riserva = true
+        var tentativi = 0
+        var indice = 0
+        while true {
+            let modello = modelli[indice]
+            let corpo = ProtocolloClaude.corpo(modello: modello, sistema: sistema, messaggi: messaggi,
+                                               profondita: profondita.rawValue, riserva: riserva)
+            let r = try richiesta(chiave: chiave, corpo: corpo, riserva: riserva)
+            let byte: URLSession.AsyncBytes
+            let risposta: URLResponse
+            do {
+                (byte, risposta) = try await URLSession.shared.bytes(for: r)
+            } catch let e as URLError where e.code != .cancelled {
+                throw Errore.rete(e.localizedDescription)
+            }
+            let stato = (risposta as? HTTPURLResponse)?.statusCode ?? 0
+            if stato == 200 {
+                modelloInUso = modello
+                return byte
+            }
+            let errore = await leggiErrore(byte, stato: stato)
+            if errore.ripiegoNonAccettato && riserva {
+                riserva = false
+                continue
+            }
+            if errore.modelloNonDisponibile && indice + 1 < modelli.count {
+                indice += 1
+                continue
+            }
+            if [429, 500, 502, 503, 529].contains(stato) && tentativi < 2 {
+                tentativi += 1
+                try await Task.sleep(for: .seconds(tentativi * 3))
+                continue
+            }
+            throw Errore.api(errore)
+        }
+    }
 
     /// Invia la conversazione e restituisce il testo man mano che arriva.
     static func invia(chiave: String, sistema: String, messaggi: [Messaggio],
@@ -132,41 +155,24 @@ enum ClaudeAPI {
             let lavoro = Task {
                 do {
                     guard !chiave.isEmpty else { throw Errore.senzaChiave }
-                    let r = try richiesta(chiave: chiave, corpo: corpo(sistema: sistema, messaggi: messaggi, profondita: profondita))
-                    let (byte, risposta) = try await URLSession.shared.bytes(for: r)
-                    let stato = (risposta as? HTTPURLResponse)?.statusCode ?? 0
-                    guard stato == 200 else {
-                        var testo = ""
-                        for try await riga in byte.lines { testo += riga }
-                        throw Errore.http(stato, messaggioErrore(testo))
-                    }
+                    let byte = try await apri(chiave: chiave, sistema: sistema, messaggi: messaggi.map(\.perAPI), profondita: profondita)
                     var fine = Fine.completa
                     for try await riga in byte.lines {
-                        guard riga.hasPrefix("data:") else { continue }
-                        let json = riga.dropFirst(5).trimmingCharacters(in: .whitespaces)
-                        guard let dati = json.data(using: .utf8),
-                              let evento = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
-                              let tipo = evento["type"] as? String else { continue }
-                        switch tipo {
-                        case "content_block_delta":
-                            if let delta = evento["delta"] as? [String: Any],
-                               delta["type"] as? String == "text_delta",
-                               let testo = delta["text"] as? String {
-                                continuazione.yield(.testo(testo))
-                            }
-                        case "message_delta":
-                            let motivo = (evento["delta"] as? [String: Any])?["stop_reason"] as? String
+                        switch ProtocolloClaude.interpreta(riga: riga) {
+                        case .testo(let t)?: continuazione.yield(.testo(t))
+                        case .fine(let motivo)?:
                             if motivo == "refusal" { fine = .rifiutata }
                             if motivo == "max_tokens" { fine = .troncata }
-                        case "error":
-                            let e = evento["error"] as? [String: Any]
-                            throw Errore.http(0, e?["message"] as? String ?? "risposta interrotta")
-                        default:
-                            break
+                        case .errore(let tipo, let messaggio)?:
+                            let stato = tipo == "overloaded_error" ? 529 : 500
+                            throw Errore.api(.init(stato: stato, tipo: tipo, messaggio: messaggio))
+                        case nil: break
                         }
                     }
                     continuazione.yield(.fine(fine))
                     continuazione.finish()
+                } catch let e as URLError where e.code != .cancelled {
+                    continuazione.finish(throwing: Errore.rete(e.localizedDescription))
                 } catch {
                     continuazione.finish(throwing: error)
                 }
@@ -175,12 +181,33 @@ enum ClaudeAPI {
         }
     }
 
-    static func messaggioErrore(_ corpo: String) -> String {
-        guard let d = corpo.data(using: .utf8),
-              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-              let e = j["error"] as? [String: Any], let m = e["message"] as? String else {
-            return String(corpo.prefix(200))
+    // MARK: Prova del collegamento
+
+    /// Fa una piccola domanda reale a Claude per verificare chiave, credito e modello.
+    /// Restituisce il modello che ha risposto.
+    static func provaCollegamento(chiave: String) async throws -> String {
+        var testo = ""
+        for try await e in invia(chiave: chiave, sistema: "Rispondi in italiano con una sola parola.",
+                                 messaggi: [.init(ruolo: .user, testo: "Scrivi soltanto: pronto")], profondita: .low) {
+            if case .testo(let t) = e { testo += t }
         }
-        return m
+        guard !testo.isEmpty else { throw Errore.rifiuto }
+        return modelloInUso
+    }
+
+    /// Controlla solo che la chiave sia accettata (non consuma credito).
+    static func verificaChiave(_ chiave: String) async throws {
+        var r = URLRequest(url: ProtocolloClaude.indirizzoModelli)
+        r.setValue(chiave, forHTTPHeaderField: "x-api-key")
+        r.setValue(ProtocolloClaude.versione, forHTTPHeaderField: "anthropic-version")
+        let dati: Data
+        let risposta: URLResponse
+        do {
+            (dati, risposta) = try await URLSession.shared.data(for: r)
+        } catch {
+            throw Errore.rete(error.localizedDescription)
+        }
+        let stato = (risposta as? HTTPURLResponse)?.statusCode ?? 0
+        guard stato == 200 else { throw Errore.api(.init(stato: stato, corpo: dati)) }
     }
 }

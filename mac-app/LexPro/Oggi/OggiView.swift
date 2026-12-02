@@ -24,10 +24,13 @@ struct OggiView: View {
     private var settimana: [Scadenza] { aperte.filter { (0...7).contains($0.giorniMancanti) } }
     private var prossime: [Scadenza] { Array(aperte.filter { $0.giorniMancanti >= 0 }.prefix(6)) }
 
+    @State private var domandaRapida = ""
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 intestazione
+                assistenteCard
                 contatori
                 HStack(alignment: .top, spacing: 18) {
                     scadenzeCard
@@ -57,6 +60,33 @@ struct OggiView: View {
     }
 
     // MARK: Parti
+
+    private var assistenteCard: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "sparkles").font(.title3).foregroundStyle(Color.accentColor)
+            TextField("Chiedete qualcosa all'assistente: un termine, una norma, una bozza…", text: $domandaRapida)
+                .textFieldStyle(.plain)
+                .font(.title3)
+                .onSubmit(chiedi)
+            Button("Riepiloga la settimana") {
+                let elenco = (scadute + settimana).map { "- \($0.giorno.testo): \($0.titolo)\($0.pratica.isEmpty ? "" : " (\($0.pratica))")" }
+                let testo = elenco.isEmpty ? "Nessuna scadenza aperta nei prossimi 7 giorni." : elenco.joined(separator: "\n")
+                navigazione.chiediAssistente(
+                    testo: testo, nome: "Scadenze della settimana",
+                    domanda: "Ecco le mie scadenze aperte e quelle dei prossimi 7 giorni. Mettile in ordine di priorità, dimmi cosa preparare per ciascuna e segnala quelle già passate da sistemare.",
+                    subito: true)
+            }
+        }
+        .padding(14)
+        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func chiedi() {
+        let d = domandaRapida.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !d.isEmpty else { return }
+        domandaRapida = ""
+        navigazione.chiediAssistente(testo: "", nome: "", domanda: d, subito: true)
+    }
 
     private var intestazione: some View {
         VStack(alignment: .leading, spacing: 4) {

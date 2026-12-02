@@ -140,6 +140,7 @@ struct AssistenteView: View {
         .onAppear(perform: prendiRichieste)
         .onChange(of: navigazione.praticaPerAssistente) { prendiRichieste() }
         .onChange(of: navigazione.fileperAssistente) { prendiRichieste() }
+        .onChange(of: navigazione.domandaPerAssistente) { prendiRichieste() }
         .onReceive(NotificationCenter.default.publisher(for: .chiaveAssistenteCambiata)) { _ in
             chiave = Portachiavi.leggi(Portachiavi.assistente) ?? ""
         }
@@ -312,6 +313,14 @@ struct AssistenteView: View {
             navigazione.fileperAssistente.forEach(aggiungi)
             navigazione.fileperAssistente = []
         }
+        if let d = navigazione.domandaPerAssistente {
+            domanda = d
+            navigazione.domandaPerAssistente = nil
+            if navigazione.inviaSubitoAssistente {
+                navigazione.inviaSubitoAssistente = false
+                invia()
+            }
+        }
     }
 
     private func aggiungi(_ url: URL) {
@@ -402,26 +411,13 @@ struct AssistenteView: View {
         }
     }
 
-    /// Senza chiave, mostra come funziona con una risposta preparata.
+    /// Senza chiave, mostra come funziona con una risposta di esempio adatta alla richiesta.
     private func rispostaDiProva(per m: ClaudeAPI.Messaggio) async {
-        let nomi = m.allegati.map(\.nome).joined(separator: ", ")
-        let testo = """
-        **Risposta di esempio (modalità prova)**
-
-        Con la chiave API inserita, qui leggereste la risposta di Claude\(nomi.isEmpty ? "" : " sui documenti \(nomi)")\(pratica.isEmpty ? "" : " per la pratica \(pratica)").
-
-        Per esempio, chiedendo un riassunto di una comparsa di risposta otterreste:
-        • **Parti e oggetto**: chi agisce, contro chi e per cosa.
-        • **Eccezioni**: preliminari di rito, di merito, prescrizione e decadenze.
-        • **Termini**: le scadenze che ne derivano, con norma e calcolo.
-        • **Da fare**: i punti che richiedono la vostra attenzione.
-
-        Per attivarlo: Impostazioni › Assistente › incollate la chiave creata su console.anthropic.com.
-        """
+        let testo = RisposteDimostrative.risposta(per: m.testo, allegati: m.allegati.map(\.nome), pratica: pratica)
         for parola in testo.split(separator: " ", omittingEmptySubsequences: false) {
             if Task.isCancelled { return }
             conversazione[conversazione.count - 1].testo += parola + " "
-            try? await Task.sleep(for: .milliseconds(18))
+            try? await Task.sleep(for: .milliseconds(14))
         }
     }
 }

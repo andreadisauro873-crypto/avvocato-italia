@@ -180,4 +180,23 @@ final class Navigazione {
     var praticaPerAssistente: String?
     /// Documenti da allegare alla prossima domanda all'assistente.
     var fileperAssistente: [URL] = []
+    /// Domanda già scritta per l'assistente.
+    var domandaPerAssistente: String?
+    /// Se la domanda va inviata subito, senza aspettare Invia.
+    var inviaSubitoAssistente = false
+
+    /// Apre l'assistente con un testo allegato e una domanda pronta.
+    func chiediAssistente(testo: String, nome: String, domanda: String, pratica: String? = nil, subito: Bool = false) {
+        let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("LexPro-assistente", isDirectory: true)
+        try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
+        let sicuro = nome.replacingOccurrences(of: "/", with: "-")
+        let url = cartella.appendingPathComponent(sicuro.hasSuffix(".txt") ? sicuro : sicuro + ".txt")
+        if !testo.isEmpty, (try? testo.write(to: url, atomically: true, encoding: .utf8)) != nil {
+            fileperAssistente = [url]
+        }
+        if let pratica, !pratica.isEmpty { praticaPerAssistente = pratica }
+        inviaSubitoAssistente = subito
+        domandaPerAssistente = domanda
+        sezione = .assistente
+    }
 }

@@ -8,6 +8,7 @@ import LexCore
 final class AccountLexPro {
     static let indirizzoPredefinito = "https://lex-pro.onrender.com"
     private static let chiaveIndirizzo = "indirizzoLexPro"
+    private static let chiaveDemoChiusa = "dimostrazioneChiusa"
 
     private(set) var chiave: String?
     var indirizzo: String {
@@ -17,7 +18,9 @@ final class AccountLexPro {
     private(set) var ultimoErrore: String?
 
     init() {
+        // Senza abbonamento la dimostrazione è attiva da subito, finché l'utente non la chiude.
         chiave = Portachiavi.leggi()
+            ?? (UserDefaults.standard.bool(forKey: Self.chiaveDemoChiusa) ? nil : ServizioDimostrativo.chiave)
         indirizzo = UserDefaults.standard.string(forKey: Self.chiaveIndirizzo) ?? Self.indirizzoPredefinito
     }
 
@@ -62,9 +65,11 @@ final class AccountLexPro {
         Portachiavi.salva(ServizioDimostrativo.chiave)
         chiave = ServizioDimostrativo.chiave
         ultimoErrore = nil
+        UserDefaults.standard.set(false, forKey: Self.chiaveDemoChiusa)
     }
 
     func esci() {
+        if dimostrativo { UserDefaults.standard.set(true, forKey: Self.chiaveDemoChiusa) }
         Portachiavi.cancella()
         chiave = nil
     }

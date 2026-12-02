@@ -20,6 +20,7 @@ enum DatiStudio {
 }
 
 struct ModelliView: View {
+    @Environment(Navigazione.self) private var navigazione
     @Query(filter: #Predicate<Pratica> { !$0.archiviata }, sort: \Pratica.nome) private var pratiche: [Pratica]
 
     @State private var scelto = ModelloAtto.elenco[0].id
@@ -81,6 +82,12 @@ struct ModelliView: View {
                         NSPasteboard.general.setString(testo, forType: .string)
                         copiato = true
                     }
+                    Button {
+                        navigazione.chiediAssistente(
+                            testo: testo, nome: modello.titolo,
+                            domanda: "Rivedi la bozza allegata (\(modello.titolo)): correggi forma e riferimenti normativi, adattala ai dati della pratica e restituiscimi il testo completo pronto da usare.",
+                            pratica: pratica, subito: true)
+                    } label: { Label("Migliora con l'assistente", systemImage: "sparkles") }
                     Button("Salva per Word…", action: salva)
                         .buttonStyle(.borderedProminent)
                 }
