@@ -3,12 +3,14 @@ name: App Mac
 on:
   push:
     paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
-  pull_request:
-    paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
+  # Niente trigger pull_request: lo stesso commit girerebbe due volte e il secondo Mac
+  # resta in coda fino all'annullamento. Il risultato del push compare comunque sulla PR.
 
 jobs:
   build:
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Versione di Xcode
@@ -20,3 +22,28 @@ jobs:
           xcodebuild -project mac-app/LexPro.xcodeproj -scheme LexPro \
             -configuration Debug -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO build
+      # Anteprima già compilata da scaricare e provare (senza firma Apple), solo dopo un push.
+      - name: Compilazione per Mac Intel e Apple Silicon
+        if: github.event_name == 'push'
+        run: |
+          xcodebuild -project mac-app/LexPro.xcodeproj -scheme LexPro \
+            -configuration Release -destination 'generic/platform=macOS' \
+            -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            build
+      - name: Preparazione del file da scaricare
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p pacchetto
+          ditto "build/Build/Products/Release/LexPro.app" "pacchetto/Lex Pro.app"
+          codesign --verify --deep "pacchetto/Lex Pro.app"
+          ditto -c -k --sequesterRsrc --keepParent "pacchetto/Lex Pro.app" "Lex-Pro-anteprima.zip"
+      - name: Pubblicazione come anteprima
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete anteprima --yes --cleanup-tag || true
+          gh release create anteprima "Lex-Pro-anteprima.zip" --prerelease \
+            --target "$GITHUB_SHA" --title "Lex Pro per Mac – anteprima" \
+            --notes "Versione di prova, non ancora firmata da Apple. Ramo ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Al primo avvio: Impostazioni di Sistema › Privacy e sicurezza › Apri comunque."

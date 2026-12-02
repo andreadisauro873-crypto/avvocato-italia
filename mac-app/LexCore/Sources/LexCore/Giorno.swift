@@ -82,9 +82,9 @@ public struct Giorno: Hashable, Comparable, Codable, Sendable, CustomStringConve
 
     // MARK: Testo in italiano
 
-    static let nomiMesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+    public static let nomiMesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
                            "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
-    static let nomiGiorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+    public static let nomiGiorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 
     public var nomeGiorno: String { Giorno.nomiGiorni[giornoDellaSettimana - 1] }
 

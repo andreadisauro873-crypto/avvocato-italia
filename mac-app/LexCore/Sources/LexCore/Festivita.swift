@@ -18,6 +18,7 @@ public struct Patrono: Hashable, Codable, Sendable, Identifiable {
         Patrono(citta: "Bari", mese: 12, giorno: 6),
         Patrono(citta: "Bologna", mese: 10, giorno: 4),
         Patrono(citta: "Cagliari", mese: 10, giorno: 30),
+        Patrono(citta: "Catania", mese: 2, giorno: 5),
         Patrono(citta: "Firenze", mese: 6, giorno: 24),
         Patrono(citta: "Genova", mese: 6, giorno: 24),
         Patrono(citta: "Milano", mese: 12, giorno: 7),
@@ -25,6 +26,7 @@ public struct Patrono: Hashable, Codable, Sendable, Identifiable {
         Patrono(citta: "Palermo", mese: 7, giorno: 15),
         Patrono(citta: "Roma", mese: 6, giorno: 29),
         Patrono(citta: "Torino", mese: 6, giorno: 24),
+        Patrono(citta: "Trieste", mese: 11, giorno: 3),
         Patrono(citta: "Venezia", mese: 4, giorno: 25),
     ]
 }
@@ -62,9 +64,9 @@ public struct CalendarioFestivo: Sendable {
         case (1, 1): return "Capodanno"
         case (1, 6): return "Epifania"
         case (4, 25): return "Festa della Liberazione"
-        case (5, 1): return "Festa del lavoro"
+        case (5, 1): return "Festa dei lavoratori"
         case (6, 2): return "Festa della Repubblica"
-        case (8, 15): return "Assunzione"
+        case (8, 15): return "Assunzione di Maria (Ferragosto)"
         case (10, 4) where g.anno >= 2026: return "San Francesco d'Assisi, patrono d'Italia"
         case (11, 1): return "Ognissanti"
         case (12, 8): return "Immacolata Concezione"

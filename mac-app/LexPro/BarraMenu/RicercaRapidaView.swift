@@ -6,6 +6,7 @@ struct RicercaRapidaView: View {
     @Environment(Navigazione.self) private var navigazione
     @Environment(\.openWindow) private var apriFinestra
     @Environment(\.openURL) private var apriURL
+    @Environment(Cronometro.self) private var cronometro
     @State private var testo = ""
 
     private var riferimento: Normattiva.Riferimento? { Normattiva.interpreta(testo) }
@@ -32,6 +33,24 @@ struct RicercaRapidaView: View {
                 Text("Scrivete un articolo e il codice per aprirlo su Normattiva.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+            }
+
+            if cronometro.attivo || cronometro.trascorso() > 0 {
+                Divider()
+                TimelineView(.periodic(from: .now, by: 1)) { contesto in
+                    HStack {
+                        Image(systemName: "stopwatch").foregroundStyle(cronometro.attivo ? Color.green : Color.secondary)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(cronometro.pratica.isEmpty ? "Cronometro" : cronometro.pratica).font(.callout.weight(.semibold))
+                            Text(Attivita.durataTesto(cronometro.trascorso(al: contesto.date)) + (cronometro.attivo ? "" : " · in pausa"))
+                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button(cronometro.attivo ? "Pausa" : "Riprendi") {
+                            if cronometro.attivo { cronometro.pausa() } else { cronometro.avvia() }
+                        }
+                    }
+                }
             }
 
             Divider()
