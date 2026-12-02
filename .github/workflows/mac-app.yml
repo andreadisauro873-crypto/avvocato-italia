@@ -3,8 +3,8 @@ name: App Mac
 on:
   push:
     paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
-  pull_request:
-    paths: ["mac-app/**", ".github/workflows/mac-app.yml"]
+  # Niente trigger pull_request: lo stesso commit girerebbe due volte e il secondo Mac
+  # resta in coda fino all'annullamento. Il risultato del push compare comunque sulla PR.
 
 jobs:
   build:
